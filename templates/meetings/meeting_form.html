@@ -6,7 +6,7 @@
     <div class="col-lg-5">
 
         <div class="d-flex align-items-center mb-4">
-            <a href="{% url 'meetings:list' %}" class="btn btn-sm btn-outline-secondary me-3">
+            <a href="{% url 'meetings:list' %}" class="btn btn-sm btn-outline-secondary me-3" aria-label="Back to {{ terms.meetings }}">
                 <i class="bi bi-arrow-left"></i>
             </a>
             <h1 class="h3 mb-0">{% if meeting %}Edit{% else %}Schedule{% endif %} {{ terms.meeting }}</h1>
