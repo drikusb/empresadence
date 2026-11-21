@@ -1,0 +1,134 @@
+# Accessibility problems that are known and not yet fixed.
+#
+# The accessibility check (python manage.py test accessibility) fails on any
+# WCAG 2.2 A or AA violation that is not listed here, and also on any entry
+# here that it no longer finds. So:
+#   - when you fix one, delete its entry in the same pull request;
+#   - add an entry only when the fix does not belong in your pull request, and
+#     say why in the reason. Entries are reviewed like any other change.
+#
+# rule: the axe-core rule id (https://dequeuniversity.com/rules/axe/4.12/<rule>).
+# page: the page name from the list in accessibility/test_pages.py.
+# An entry covers every element that breaks that rule on that page.
+#
+# Baseline recorded against axe-core 4.12.1.
+
+[[known]]
+rule = "aria-progressbar-name"
+page = "priority-detail"
+reason = "The milestone progress bar has no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "actions-list"
+reason = "The three-dot menu button on each row is an icon with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "blocker-detail"
+reason = "The three-dot menu button in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "blockers-list"
+reason = "The three-dot menu button on each row is an icon with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "metrics-board"
+reason = "The three-dot menu buttons in the page header and on each metric row are icons with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "metrics-board-list"
+reason = "The three-dot menu button on each card is an icon with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "priorities-list"
+reason = "The three-dot menu button on each row is an icon with no accessible name."
+
+[[known]]
+rule = "button-name"
+page = "priority-detail"
+reason = "The three-dot menu button in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "color-contrast"
+page = "dashboard"
+reason = "The \"View Blockers\" and \"View Actions\" outline buttons use Bootstrap warning yellow and info cyan text on white (1.63:1 and 1.95:1). Needs a design decision on the button colours, not a one-line change."
+
+[[known]]
+rule = "label"
+page = "priority-detail"
+reason = "The due date input in the add-milestone row has no label."
+
+[[known]]
+rule = "link-name"
+page = "action-form"
+reason = "The back arrow link in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "blocker-detail"
+reason = "The back arrow link and the plus link that adds an Action are icons with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "meeting-runner"
+reason = "The back arrow link in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "metrics-board"
+reason = "The back arrow link in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "metrics-entry"
+reason = "The back arrow link in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "priorities-list"
+reason = "The previous and next quarter arrow links are icons with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "priority-detail"
+reason = "The back arrow link and the plus link that adds an Action are icons with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "priority-form"
+reason = "The back arrow link in the page header is an icon with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "roles-chart"
+reason = "The pencil and cross links beside each role are icons with no accessible name."
+
+[[known]]
+rule = "link-name"
+page = "vision"
+reason = "The pencil, cross, plus and open links on each card are icons with no accessible name."
+
+[[known]]
+rule = "select-name"
+page = "blocker-detail"
+reason = "The select in the delegate-to-team row has no label."
+
+[[known]]
+rule = "select-name"
+page = "priority-detail"
+reason = "The selects in the add-dependency and link-Blocker rows have no label."
+
+[[known]]
+rule = "target-size"
+page = "roles-chart"
+reason = "The pencil and cross links beside each role are 9px wide, under the 24px minimum. Needs a layout change to the role rows."
+
+[[known]]
+rule = "target-size"
+page = "vision"
+reason = "The pencil and cross links on each core value are 11px wide, under the 24px minimum. Needs a layout change to the core value cards."
