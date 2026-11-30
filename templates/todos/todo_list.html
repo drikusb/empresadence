@@ -56,7 +56,7 @@
         <form method="get" class="d-flex gap-2 align-items-center">
             <input type="hidden" name="view" value="team">
             {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
-            <select name="team" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto">
+            <select name="team" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto" aria-label="Filter by team">
                 <option value="">My teams</option>
                 {% for team in teams %}
                 <option value="{{ team.pk }}" {% if team_filter == team.pk|stringformat:"s" %}selected{% endif %}>
@@ -147,7 +147,7 @@
 
                 {# Actions #}
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary border-0" data-bs-toggle="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary border-0" data-bs-toggle="dropdown" aria-label="Options for {{ todo.title }}">
                         <i class="bi bi-three-dots"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
