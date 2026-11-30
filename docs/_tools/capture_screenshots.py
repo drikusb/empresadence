@@ -241,7 +241,7 @@ def run(cap):
     priyanka.get_by_role('button', name='Schedule Weekly Meeting').click()
     cap.go(priyanka, '/meetings/')
     cap.shot(priyanka, 'meeting-list', 'The Weekly Meetings list: one scheduled, one for today, one complete', CONTENT)
-    priyanka.locator('tr', has_text=today.strftime('%b')).filter(has_text=f'{today.day}, ').get_by_role('link').first.click()
+    priyanka.locator('tr', has_text=today.strftime('%b')).filter(has_text=f'{today.day}, ').get_by_role('link').last.click()
     cap.shot(priyanka, 'meeting-ready', 'A scheduled Weekly Meeting with the agenda and the start button', CONTENT)
     priyanka.get_by_role('button', name='Start Weekly Meeting').first.click()
     meeting_path = priyanka.url.replace(cap.base_url, '')
@@ -280,7 +280,7 @@ def run(cap):
     priyanka.get_by_role('button', name='Create Action').click()
     priyanka.fill('[name=notes]', 'Crane: Bo phones the inspector on Monday. Crew cover: carry over to next week.')
     priyanka.get_by_role('button', name='Save Notes').click()
-    cap.shot(priyanka, 'meeting-prs', 'The PRS segment: the list of open Blockers and the notes box',
+    cap.shot(priyanka, 'meeting-psr', 'The PSR segment: the list of open Blockers and the notes box',
              priyanka.locator('main .list-group').first, priyanka.locator('main .card').last)
     next_segment()
     cap.go(tom, meeting_path)
@@ -313,7 +313,7 @@ def run(cap):
     ada.fill('[name=email]', 'mina.castell@example.com')
     ada.select_option('[name=role]', label='Team Member')
     cap.shot(ada, 'invite-form', 'The Invite a user form, filled in', 'main .card', 'main h1')
-    ada.get_by_role('button', name='Create user').click()
+    ada.locator('main form button[type=submit]').click()
     cap.shot(ada, 'invite-done', 'The Users page after an invitation, with the confirmation message', CONTENT)
     cap.go(ada, '/teams/')
     cap.shot(ada, 'team-list', 'The Teams page', CONTENT)
