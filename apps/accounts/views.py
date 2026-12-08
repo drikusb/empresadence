@@ -88,10 +88,14 @@ class HomeView(LoginRequiredMixin, TemplateView):
         from apps.meetings.models import Meeting
         from apps.meetings.segments import resolve_agenda
         from apps.scorecards.models import ScorecardEntry, _current_week_start
+        from apps.vision.structure import structure_for
 
         ctx = super().get_context_data(**kwargs)
         org = get_active_org(self.request)
         ctx['org'] = org
+        ctx['vision_group_labels'] = [
+            group.label for page in structure_for(org) for group in page.groups
+        ]
         scope = get_scope(self.request, self.scope_session_key, default=SCOPE_ALL)
         active_team = get_active_team(self.request)
         visible_teams = list(get_visible_teams(self.request))

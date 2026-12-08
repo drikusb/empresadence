@@ -7,6 +7,7 @@ from apps.accounts.models import Membership, Organization, OrganizationDomain, T
 from apps.meetings.models import Meeting
 from apps.rocks.models import Rock
 from apps.todos.models import ToDo
+from apps.vision.models import VisionPage, VisionSectionGroup
 
 HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
 MERCURY = 'mercury.example.test'
@@ -75,10 +76,58 @@ class HomeAndSearchTerminologyTest(TestCase):
         resp = self.client.get('/', HTTP_HOST=MERCURY)
         for text in [
             'Quarterly priorities', 'Weekly 90-minute rhythm', 'Problem, Solve, Resolve',
-            'Weekly action items', 'Right people, right seats', 'Long-term vision and plan',
+            'Weekly action items', 'Right people, right roles', 'Long-term vision and plan',
         ]:
             with self.subTest(text=text):
                 self.assertContains(resp, text)
+
+    def test_chart_card_uses_the_organisations_words_for_seats_and_the_chart(self):
+        self.mercury.terminology = {
+            **RENAMED, 'seat': 'Post', 'seats': 'Posts',
+            'accountability_chart': 'Crew Map', 'accountability_charts': 'Crew Maps',
+        }
+        self.mercury.save()
+        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        for text in [
+            'Right people, right posts', 'Map every post in your organisation',
+            'See vacant posts instantly.', 'bi-people me-1"></i>View Crew Map',
+        ]:
+            with self.subTest(text=text):
+                self.assertContains(resp, text)
+        for text in ['right seats', 'every seat', 'vacant seats', 'View Chart']:
+            with self.subTest(text=text):
+                self.assertNotContains(resp, text)
+
+    def test_vision_card_lists_the_default_structure(self):
+        resp = self.client.get('/', HTTP_HOST=SILAVAPI)
+        self.assertContains(
+            resp,
+            'Values, Purpose and Niche, Long-Range Target, Marketing Strategy, '
+            'Mid-Range Picture, 1-Year Plan, Priorities, and Blockers List.',
+        )
+
+    def test_vision_card_lists_the_organisations_own_structure(self):
+        page = VisionPage.objects.create(organization=self.mercury, label='Direction')
+        VisionSectionGroup.objects.create(page=page, label='Why We Sail', order=0)
+        VisionSectionGroup.objects.create(page=page, label='Five-Year Harbour', order=1)
+        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        self.assertContains(
+            resp, 'Values, Why We Sail, Five-Year Harbour, Objectives, and Blockers List.',
+        )
+        for label in ['Purpose and Niche', 'Long-Range Target', 'Mid-Range Picture', '1-Year Plan']:
+            with self.subTest(label=label):
+                self.assertNotContains(resp, label)
+        resp = self.client.get('/', HTTP_HOST=SILAVAPI)
+        self.assertContains(resp, 'Purpose and Niche')
+        self.assertNotContains(resp, 'Why We Sail')
+
+    def test_empty_team_list_uses_the_organisations_words(self):
+        Team.objects.filter(organization=self.mercury).delete()
+        self.mercury.terminology = {**RENAMED, 'meeting': 'Huddle', 'meetings': 'Huddles'}
+        self.mercury.save()
+        resp = self.client.get('/teams/', HTTP_HOST=MERCURY)
+        self.assertContains(resp, 'start assigning Objectives and running huddles.')
+        self.assertNotContains(resp, 'running meetings')
 
     def test_dashboard_shows_the_renamed_segment_of_an_active_meeting(self):
         meeting = Meeting.objects.create(team=self.mercury_team, scheduled_date=date.today())
