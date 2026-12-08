@@ -1,4 +1,5 @@
 from .branding import brand_for
+from .menu_links import get_user_menu_links
 from .scoping import get_active_org, get_active_team, get_user_orgs, is_org_admin
 from .terminology import get_terms
 
@@ -17,12 +18,14 @@ def active_context(request):
         user_orgs = [host_org]
     else:
         user_orgs = list(get_user_orgs(request.user).order_by('name'))
+    is_admin = is_org_admin(request.user, org)
     return {
         'active_org': org,
         'user_orgs': user_orgs,
         'active_team': team,
         'user_teams': user_teams,
-        'is_active_org_admin': is_org_admin(request.user, org),
+        'is_active_org_admin': is_admin,
+        'extra_user_menu_links': get_user_menu_links(is_admin),
     }
 
 

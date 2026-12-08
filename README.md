@@ -87,6 +87,7 @@ cp .env.example .env
 | `SECURE_SSL_REDIRECT` | `False` | Set `True` when TLS terminates at Nginx |
 | `SECURE_HSTS_SECONDS` | `0` | HSTS max-age in seconds (e.g. `31536000`) |
 | `MEDIA_ACCEL_REDIRECT` | `False` | Set `True` behind the bundled Nginx so it sends avatar files after Django has checked the request |
+| `EXTRA_USER_MENU_LINKS` | *(none)* | JSON list of extra links for the user menu, e.g. to pages from an app added with `EXTRA_INSTALLED_APPS` (see `.env.example` for the format) |
 
 ---
 

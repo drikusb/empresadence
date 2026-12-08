@@ -172,6 +172,9 @@
                             {% endif %}
                             <li><a class="dropdown-item" href="{% url 'accounts:team_list' %}"><i class="bi bi-people me-1"></i>Teams</a></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}"><i class="bi bi-person-lines-fill me-1"></i>Users</a></li>
+                            {% for link in extra_user_menu_links %}
+                            <li><a class="dropdown-item" href="{{ link.url }}">{% if link.icon %}<i class="bi {{ link.icon }} me-1"></i>{% endif %}{{ link.label }}</a></li>
+                            {% endfor %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-1"></i>Admin</a></li>
                             <li><hr class="dropdown-divider"></li>
