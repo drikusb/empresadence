@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -47,10 +48,15 @@ class NavbarOverflowTest(TestCase):
 
     def test_stylesheet_keeps_items_whole_and_lets_them_wrap(self):
         css = (Path(settings.BASE_DIR) / 'static' / 'css' / 'app.css').read_text()
+        css = re.sub(r'\s+', ' ', css)
         for rule in [
-            '.navbar .nav-link {\n    white-space: nowrap;',
-            '.navbar-expand-lg .navbar-nav {\n        flex-wrap: wrap;',
-            '.navbar .navbar-label {\n    max-width: 14rem;',
+            '.navbar-expand-lg .nav-link { white-space: nowrap;',
+            '.navbar-expand-lg .navbar-nav { flex-wrap: wrap;',
+            '.navbar .navbar-label { max-width: 14rem;',
         ]:
             with self.subTest(rule=rule):
                 self.assertIn(rule, css)
+
+    def test_renamed_menu_item_is_rendered_whole(self):
+        resp = self.client.get('/')
+        self.assertContains(resp, 'Quarterly Objectives')
