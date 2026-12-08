@@ -221,3 +221,13 @@
     outline: 0;
     z-index: 5;
 }
+
+/* Bootstrap outlines an unticked box, radio button or switch in #dee2e6,
+   which is about 1.3:1 against a white page. WCAG 2.2 AA (1.4.11) asks 3:1
+   for the edge of a control, so use the secondary text colour, which is
+   6.7:1 on white and has its own value in dark mode. :where() keeps the
+   specificity of plain .form-check-input, so Bootstrap's focus, valid,
+   invalid and indeterminate colours still apply. (An unselected radio
+   button in a group with nothing chosen is :indeterminate, so that state
+   must not be excluded here.) */
+.form-check-input:where(:not(:checked)) { border-color: var(--bs-secondary-color); }
