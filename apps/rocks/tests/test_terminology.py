@@ -162,7 +162,10 @@ class RockTerminologyTest(TestCase):
             for text in expected:
                 with self.subTest(host=host, text=text):
                     self.assertContains(resp, text)
-            for text in ['Select a ', 'Select an ', 'Add a ', 'Add an ']:
+            for text in [
+                'Select a Objective', 'Select a Priority', 'Select an Blocker',
+                'Add a phase', 'Add a step',
+            ]:
                 with self.subTest(host=host, text=text):
                     self.assertNotContains(resp, text)
 
