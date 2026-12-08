@@ -155,3 +155,7 @@ INVITATION_EXPIRY_DAYS = config('INVITATION_EXPIRY_DAYS', default=14, cast=int)
 # Name shown in the navbar, page titles and emails when no organisation
 # branding applies (the main host's login page, for instance).
 DEFAULT_BRAND_NAME = config('BRAND_NAME', default='Empresadence')
+
+# Credit line in the page footer. Set FOOTER_CREDIT to other text to replace
+# it, or to nothing to leave it out, as a white-labelled installation may want.
+FOOTER_CREDIT = config('FOOTER_CREDIT', default='Built with Django & Bootstrap 5.')

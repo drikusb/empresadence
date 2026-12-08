@@ -213,7 +213,7 @@
         <div class="container-fluid">
             <small class="text-muted">
                 {{ brand.name }}{% if brand.tagline %} &mdash; {{ brand.tagline }}{% endif %}.
-                Built with Django &amp; Bootstrap 5.
+                {{ brand.footer_credit }}
                 {% if brand.support_email %}
                 &middot; <a href="mailto:{{ brand.support_email }}" class="text-muted">Support</a>
                 {% endif %}
