@@ -18,8 +18,10 @@ from apps.accounts.terminology import get_terms
 ISSUE_ORG_LOOKUP = 'originating_team__organization'
 
 
-def _log(issue, actor, action, notes=''):
-    IssueActivity.objects.create(issue=issue, actor=actor, action=action, notes=notes)
+def _log(issue, actor, action, notes='', data=None):
+    IssueActivity.objects.create(
+        issue=issue, actor=actor, action=action, notes=notes, data=data or {},
+    )
 
 
 def _get_issue(request, pk):
@@ -159,7 +161,14 @@ class IssueDetailView(LoginRequiredMixin, OrgScopedMixin, DetailView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         issue = self.object
-        ctx['activity'] = issue.activity.select_related('actor', 'actor__profile').order_by('created_at')
+        activity = list(
+            issue.activity.select_related('actor', 'actor__profile').order_by('created_at')
+        )
+        terms = get_terms(self.request)
+        for entry in activity:
+            entry.heading_text = entry.heading(terms)
+            entry.description = entry.describe(terms)
+        ctx['activity'] = activity
         ctx['linked_rocks'] = issue.linked_rocks.visible_to(self.request.user).select_related('team', 'owner')
         ctx['status_form'] = IssueStatusForm(
             initial={'status': issue.status, 'resolution_notes': issue.resolution_notes},
@@ -212,8 +221,12 @@ class IssueStatusView(LoginRequiredMixin, View):
                 Issue.STATUS_DROPPED: IssueActivity.ACTION_DROPPED,
             }
             action = action_map.get(new_status, IssueActivity.ACTION_STATUS_CHANGED)
-            notes = resolution_notes or f'Status changed from {old_status} to {new_status}.'
-            _log(issue, request.user, action, notes=notes)
+            if resolution_notes:
+                _log(issue, request.user, action, notes=resolution_notes)
+            else:
+                _log(issue, request.user, action, data={
+                    'kind': IssueActivity.KIND_STATUS_CHANGED, 'from': old_status, 'to': new_status,
+                })
         else:
             for errors in form.errors.values():
                 for error in errors:

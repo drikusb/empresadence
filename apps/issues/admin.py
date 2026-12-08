@@ -6,7 +6,7 @@ from .models import Issue, IssueActivity
 class IssueActivityInline(admin.TabularInline):
     model = IssueActivity
     extra = 0
-    readonly_fields = ('actor', 'action', 'notes', 'created_at')
+    readonly_fields = ('actor', 'action', 'notes', 'data', 'created_at')
     can_delete = False
 
     def has_add_permission(self, request, obj=None):

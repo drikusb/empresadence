@@ -412,10 +412,10 @@ class HeadlineEscalateView(LoginRequiredMixin, View):
                 issue=issue,
                 actor=request.user,
                 action=IssueActivity.ACTION_CREATED,
-                notes=(
-                    f'Escalated from {terms.meeting} {terms.get("headline", lower=True)} '
-                    f'on {meeting.scheduled_date}'
-                ),
+                data={
+                    'kind': IssueActivity.KIND_FROM_HEADLINE,
+                    'date': meeting.scheduled_date.isoformat(),
+                },
             )
             headline.escalated_issue = issue
             headline.save(update_fields=['escalated_issue'])
