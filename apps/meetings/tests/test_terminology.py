@@ -172,7 +172,8 @@ class MeetingTerminologyTest(TestCase):
         )
         self.assertEqual(
             [str(m) for m in resp.context['messages']],
-            ['Finish the weekly meeting before exporting its notes.'],
+            ['The notes can be exported once the weekly meeting is finished, and this one is not '
+             'finished yet. Run it to the end below, then export the notes again.'],
         )
 
     def test_conclude_segment_uses_the_organisations_words(self):

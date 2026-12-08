@@ -155,7 +155,7 @@ class RockTerminologyTest(TestCase):
             f'/rocks/{self.rock.pk}/milestones/add/', {'title': ''},
             HTTP_HOST=MERCURY, follow=True,
         )
-        self.assertContains(resp, 'Phase title is required.')
+        self.assertContains(resp, 'The phase was not added because it has no title.')
 
     def test_delete_page_uses_the_organisations_words(self):
         self.client.force_login(self.user)
@@ -247,6 +247,7 @@ class RockFormTerminologyTest(TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertIn(
+            'This has not been saved yet. '
             'Demoting this Objective will also remove company-wide status from 1 child Objective: '
             'Ship the beta. Check "Also remove company-wide status from this Objective’s '
             'company-wide child Objectives" below and save again to confirm.',
@@ -264,7 +265,8 @@ class RockFormTerminologyTest(TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertIn(
-            'A company-wide Objective needs a company-wide parent, or no parent at all.',
+            'A company-wide Objective needs a company-wide parent, or no parent '
+            'at all. Choose a company-wide parent or clear this field, then save again.',
             form.errors['parent_rock'],
         )
 

@@ -157,7 +157,11 @@ class MeetingListView(LoginRequiredMixin, View):
         team = get_active_team(request)
         terms = get_terms(request)
         if not team:
-            messages.warning(request, f'Join a team to see {terms.get("meeting", plural=True, lower=True)}.')
+            messages.warning(
+                request,
+                f'{terms.get("meeting", plural=True)} belong to a team, and your account '
+                f'is not on one yet. An admin of your organisation can add you to a team.',
+            )
             return redirect('home')
         meetings = list(
             Meeting.objects
@@ -207,7 +211,11 @@ def _get_changeable_meeting(request, pk):
     meeting = get_object_or_404(Meeting.objects.select_related('team'), pk=pk, team__organization=org)
     if not meeting.is_scheduled:
         word = get_terms(request).get('meeting', lower=True)
-        messages.warning(request, f'This {word} has already started, so it can no longer be changed.')
+        messages.warning(
+            request,
+            f'This {word} has already started, so it can no longer be changed or deleted. '
+            f'Nothing was changed.',
+        )
         return None, redirect('meetings:detail', pk=pk)
     if not meeting.can_be_changed_by(request.user):
         raise PermissionDenied
@@ -294,7 +302,11 @@ class MeetingPrintView(LoginRequiredMixin, View):
         meeting = get_object_or_404(Meeting, pk=pk, team__organization=org)
         if not meeting.is_complete:
             word = get_terms(request).get('meeting', lower=True)
-            messages.warning(request, f'Finish the {word} before exporting its notes.')
+            messages.warning(
+                request,
+                f'The notes can be exported once the {word} is finished, and this one is not '
+                f'finished yet. Run it to the end below, then export the notes again.',
+            )
             return redirect('meetings:detail', pk=pk)
         ctx = _build_runner_context(meeting, request.user, get_terms(request))
         return render(request, self.template_name, ctx)

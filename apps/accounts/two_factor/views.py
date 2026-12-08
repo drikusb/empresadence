@@ -114,6 +114,9 @@ class TwoFactorVerifyView(LoginRequiredMixin, FormView):
         if wait:
             form = self.get_form()
             form.add_error(None, too_many_attempts_message(wait))
+            # The pause is the whole story while it lasts, so the code field
+            # does not repeat it or add a second reason underneath.
+            form.errors.pop('token', None)
             return self.form_invalid(form)
         return super().post(request, *args, **kwargs)
 
@@ -161,7 +164,8 @@ class TwoFactorDisableView(VerifiedRequiredMixin, View):
         if not form.is_valid():
             messages.error(
                 request,
-                'Two-factor authentication was not disabled: ' + form.errors['password'][0],
+                'Two-factor authentication is still on, because the password you entered did not '
+                'match your account. Enter your current password and try again.',
             )
             return redirect('accounts:profile')
         disable_two_factor(request.user)

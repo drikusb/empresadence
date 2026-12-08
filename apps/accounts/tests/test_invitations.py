@@ -98,13 +98,13 @@ class InviteExistingUserTest(InvitationTestCase):
         User.objects.create_user(username='dana2', email='dana@example.com', password='pw')
         resp = self.invite()
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'More than one account uses this email address')
+        self.assertContains(resp, 'more than one account uses this email address')
         self.assertFalse(OrganizationInvitation.objects.exists())
         self.assertEqual(len(mail.outbox), 0)
 
     def test_existing_username_with_another_email_is_still_refused(self):
         resp = self.invite(username='dana', email='someone-else@example.com')
-        self.assertContains(resp, 'A user with that username already exists.')
+        self.assertContains(resp, 'That username is already taken by an account')
         self.assertFalse(OrganizationInvitation.objects.exists())
         self.assertFalse(User.objects.filter(email='someone-else@example.com').exists())
 
@@ -117,7 +117,7 @@ class InviteExistingUserTest(InvitationTestCase):
     def test_someone_already_in_the_organisation_is_refused(self):
         Membership.objects.create(user=self.dana, organization=self.beta)
         resp = self.invite()
-        self.assertContains(resp, 'This person is already in Beta Org.')
+        self.assertContains(resp, 'this person is already a member of Beta Org.')
         self.assertFalse(OrganizationInvitation.objects.exists())
 
     def test_inviting_again_updates_the_open_invitation(self):

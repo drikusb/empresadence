@@ -1,5 +1,6 @@
 from pathlib import Path
 from decouple import config, Csv
+from django.contrib.messages import constants as message_levels
 
 # /root/brains/eos
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -155,3 +156,13 @@ INVITATION_EXPIRY_DAYS = config('INVITATION_EXPIRY_DAYS', default=14, cast=int)
 # Name shown in the navbar, page titles and emails when no organisation
 # branding applies (the main host's login page, for instance).
 DEFAULT_BRAND_NAME = config('BRAND_NAME', default='Empresadence')
+
+# Bootstrap's red alert is "alert-danger". Django tags an error message
+# "error", and base.html builds the class from the tag, so without this an
+# error is shown as unstyled text. "error" is kept as a second class because
+# the Django admin styles its own messages by it.
+MESSAGE_TAGS = {message_levels.ERROR: 'danger error'}
+
+# A form sent after its security token has expired gets a page that says so
+# and what to do, in place of Django's bare "Forbidden (403)".
+CSRF_FAILURE_VIEW = 'apps.accounts.error_views.csrf_failure'

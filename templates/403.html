@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
 
-{% block page_title %}Access denied{% endblock %}
+{% block page_title %}No access{% endblock %}
 
 {% block content %}
+{% if request.locked_out_of_org %}
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-7 col-lg-5">
         <div class="text-center mb-4">
-            <i class="bi bi-shield-lock display-4 text-dark"></i>
+            <i class="bi bi-shield-lock display-4 text-dark" aria-hidden="true"></i>
             <h1 class="h3 mt-2 fw-bold">You don't have access to this organisation</h1>
             <p class="text-muted">
                 This address belongs to an organisation you are not a member of.
@@ -20,7 +21,7 @@
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-dark">
-                        <i class="bi bi-box-arrow-right me-1"></i> Log out
+                        <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Log out
                     </button>
                 </form>
             </div>
@@ -28,10 +29,31 @@
         {% else %}
         <div class="text-center">
             <a href="{% url 'login' %}" class="btn btn-dark">
-                <i class="bi bi-box-arrow-in-right me-1"></i> Sign in
+                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Sign in
             </a>
         </div>
         {% endif %}
     </div>
 </div>
+{% else %}
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5 text-center">
+        <i class="bi bi-shield-lock display-4 text-dark" aria-hidden="true"></i>
+        <h1 class="h3 mt-2 fw-bold">Your account can't do that</h1>
+        <p class="text-muted">
+            This page or action is limited to certain people, such as the owner of an item, the members
+            of a team or your organisation's admins, and your account is not one of them.
+            Nothing has been changed.
+        </p>
+        <p class="text-muted">
+            If you think you should be able to do this,
+            {% if brand.support_email %}write to <a href="mailto:{{ brand.support_email }}">{{ brand.support_email }}</a> or{% endif %}
+            ask one of your organisation's admins.
+        </p>
+        <a href="{% url 'home' %}" class="btn btn-dark">
+            <i class="bi bi-house me-1" aria-hidden="true"></i> Back to the dashboard
+        </a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

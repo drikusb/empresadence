@@ -87,7 +87,7 @@ class IssueTerminologyViewTest(TestCase):
             'title': 'Strategic gap', 'issue_type': Issue.TYPE_LONG_TERM, 'target_year': 2027,
         }, HTTP_HOST=BLOCKERS)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Required for long-term blockers.')
+        self.assertContains(resp, 'Long-term blockers are planned for')
         self.assertFalse(Issue.objects.filter(title='Strategic gap').exists())
 
     def test_long_term_issue_without_a_year_is_rejected_with_the_organisations_word(self):
@@ -97,8 +97,8 @@ class IssueTerminologyViewTest(TestCase):
             'title': 'Strategic gap', 'issue_type': Issue.TYPE_LONG_TERM, 'target_quarter': 2,
         }, HTTP_HOST=BLOCKERS)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Required for long-term blockers.')
-        self.assertNotContains(resp, 'Required for long-term issues.')
+        self.assertContains(resp, 'Long-term blockers are planned for')
+        self.assertNotContains(resp, 'Long-term issues are planned')
         self.assertFalse(Issue.objects.filter(title='Strategic gap').exists())
 
     def test_default_host_long_term_issue_without_a_year_keeps_the_default_word(self):
@@ -106,7 +106,7 @@ class IssueTerminologyViewTest(TestCase):
         resp = self.client.post('/issues/new/', {
             'title': 'Strategic gap', 'issue_type': Issue.TYPE_LONG_TERM, 'target_quarter': 2,
         }, HTTP_HOST=PLAIN)
-        self.assertContains(resp, 'Required for long-term blockers.')
+        self.assertContains(resp, 'Long-term blockers are planned for')
 
     def test_detail_and_delete_pages_use_the_organisations_word(self):
         self.client.force_login(self.blockers['user'])
@@ -152,7 +152,13 @@ class IssueTerminologyViewTest(TestCase):
         resp = self.client.post('/issues/new/', {
             'title': 'Strategic gap', 'issue_type': Issue.TYPE_LONG_TERM, 'target_year': 2027,
         }, HTTP_HOST=PLAIN)
-        self.assertContains(resp, 'Required for long-term blockers.')
+        self.assertContains(resp, 'Long-term blockers are planned for')
+
+
+QUARTER_NEEDED = (
+    'Choose a target quarter. Long-term blockers are planned for a quarter, '
+    'so this cannot be left empty.'
+)
 
 
 class IssueFormTerminologyTest(TestCase):
@@ -163,12 +169,12 @@ class IssueFormTerminologyTest(TestCase):
             data={'title': 'x', 'issue_type': Issue.TYPE_LONG_TERM, 'target_year': 2027}, team=team
         )
         self.assertFalse(form.is_valid())
-        self.assertEqual(form.errors['target_quarter'], ['Required for long-term blockers.'])
+        self.assertEqual(form.errors['target_quarter'], [QUARTER_NEEDED])
 
     def test_issue_form_falls_back_to_the_defaults_without_a_team(self):
         form = IssueForm(data={'title': 'x', 'issue_type': Issue.TYPE_LONG_TERM, 'target_year': 2027})
         self.assertFalse(form.is_valid())
-        self.assertEqual(form.errors['target_quarter'], ['Required for long-term blockers.'])
+        self.assertEqual(form.errors['target_quarter'], [QUARTER_NEEDED])
 
     def test_status_form_uses_the_given_terms(self):
         form = IssueStatusForm(
@@ -176,12 +182,16 @@ class IssueFormTerminologyTest(TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertEqual(
-            form.errors['resolution_notes'], ['Please describe how this blocker was resolved.']
+            form.errors['resolution_notes'],
+            ['This blocker was not marked as resolved because the notes are empty. '
+             'Describe how it was resolved, then save again.'],
         )
 
     def test_status_form_falls_back_to_the_defaults(self):
         form = IssueStatusForm({'status': Issue.STATUS_RESOLVED, 'resolution_notes': ''})
         self.assertFalse(form.is_valid())
         self.assertEqual(
-            form.errors['resolution_notes'], ['Please describe how this blocker was resolved.']
+            form.errors['resolution_notes'],
+            ['This blocker was not marked as resolved because the notes are empty. '
+             'Describe how it was resolved, then save again.'],
         )

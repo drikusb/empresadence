@@ -56,13 +56,16 @@ class ToDoForm(TeamPickerMixin, forms.ModelForm):
                 .order_by('-created_at')
             )
             self.fields['owner'].error_messages['invalid_choice'] = (
-                f'That person is not a member of {team.name}.'
+                f'That person is not a member of {team.name}, so they cannot own this. '
+                f'Choose someone from {team.name}, or change the team first.'
             )
             self.fields['linked_rock'].error_messages['invalid_choice'] = (
-                f'The linked {terms.rock} must be on {team.name}.'
+                f'That {terms.rock} belongs to another team, so it cannot be linked here. '
+                f'Choose one from {team.name}, or change the team first.'
             )
             self.fields['linked_issue'].error_messages['invalid_choice'] = (
-                f'The linked {terms.issue} must have been raised by {team.name}.'
+                f'That {terms.issue} was raised by another team, so it cannot be linked here. '
+                f'Choose one raised by {team.name}, or change the team first.'
             )
         else:
             self.fields['owner'].queryset = User.objects.none()
@@ -76,7 +79,9 @@ class ToDoForm(TeamPickerMixin, forms.ModelForm):
     def clean_due_date(self):
         d = self.cleaned_data.get('due_date')
         if d and d < date.today() and not self.instance.pk:
-            raise forms.ValidationError('Due date cannot be in the past.')
+            raise forms.ValidationError(
+                'That date has already passed. Choose today or a later date.'
+            )
         return d
 
 

@@ -11,9 +11,10 @@
                     <h2 class="h5 card-title mb-4">Sign in to your account</h2>
 
                     {% if form.errors %}
-                    <div class="alert alert-danger">
+                    <div class="alert alert-danger" role="alert">
                         <i class="bi bi-exclamation-circle me-1"></i>
-                        Invalid username or password. Please try again.
+                        That username and password did not match an account, so you are not signed in.
+                        Check both and try again, or <a href="{% url 'password_reset' %}" class="alert-link">reset your password</a>.
                     </div>
                     {% endif %}
 

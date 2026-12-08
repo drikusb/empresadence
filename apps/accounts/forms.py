@@ -196,7 +196,12 @@ class InviteUserForm(forms.Form):
         if named is not None:
             # The username decides, as long as the email agrees with it.
             if not named.is_active or named.email.lower() != email.lower():
-                self.add_error('username', 'A user with that username already exists.')
+                self.add_error(
+                    'username',
+                    'That username is already taken by an account that cannot be invited with '
+                    'this email address, so no invitation was sent. Choose another username, '
+                    'or check the email address.',
+                )
                 return cleaned
             self.existing_user = named
         else:
@@ -204,8 +209,9 @@ class InviteUserForm(forms.Form):
             if len(matches) > 1:
                 self.add_error(
                     'email',
-                    'More than one account uses this email address. '
-                    'Enter the username of the person you want to invite.',
+                    'No invitation was sent because more than one account uses this email '
+                    'address, so we cannot tell which person you mean. Enter the username of '
+                    'the person you want to invite as well.',
                 )
                 return cleaned
             if matches:
@@ -216,7 +222,11 @@ class InviteUserForm(forms.Form):
                 user=self.existing_user, organization=self.organization
             ).exists():
                 self.existing_user = None
-                self.add_error('email', f'This person is already in {self.organization.name}.')
+                self.add_error(
+                    'email',
+                    f'No invitation was sent because this person is already a member of '
+                    f'{self.organization.name}. You can find them in the list of users.',
+                )
         return cleaned
 
 

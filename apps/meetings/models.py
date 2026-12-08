@@ -44,10 +44,15 @@ class MeetingSegmentDefinition(models.Model):
         # ever created another way (the shell, a fixture, a future API).
         if self.segment_type == CONCLUDE:
             raise ValidationError(
-                {'segment_type': 'Conclude is always the final segment and cannot be configured.'}
+                {'segment_type': (
+                    'Conclude is always the final segment, so it is added for you and cannot '
+                    'be set here. Choose another segment type.'
+                )}
             )
         if self.segment_type == CUSTOM_NOTES and not self.label.strip():
-            raise ValidationError({'label': 'A custom segment needs a name.'})
+            raise ValidationError({
+                'label': 'A custom segment needs a name so people know what it is for. Enter one here.',
+            })
 
 
 class Meeting(models.Model):
