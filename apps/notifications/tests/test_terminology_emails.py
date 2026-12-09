@@ -68,7 +68,7 @@ class TerminologyEmailTest(TestCase):
         send_meeting_reminder(self.user, meeting)
         message = mail.outbox[0]
         self.assertEqual(message.subject, 'Weekly Meeting today — Mercury Team')
-        self.assertIn('has a Weekly Meeting scheduled for today', message.body)
+        self.assertIn('has its Weekly Meeting scheduled for today', message.body)
         self.assertIn('View the Weekly Meeting:', message.body)
         self.assertNotIn('Level 10', message.body)
         self.assertNotIn('View the meeting:', message.body)
@@ -91,7 +91,7 @@ class TerminologyEmailTest(TestCase):
         self.assertIn('You have 1 overdue Action:', digest.body)
         self.assertIn('View your Actions:', digest.body)
         self.assertEqual(reminder.subject, 'Weekly Meeting today — Plain Team')
-        self.assertIn('has a Weekly Meeting scheduled', reminder.body)
+        self.assertIn('has its Weekly Meeting scheduled', reminder.body)
         self.assertIn('View the Weekly Meeting:', reminder.body)
         self.assertEqual(alert.subject, 'Priority marked off track: Launch')
         self.assertIn('Your Priority "Launch"', alert.body)

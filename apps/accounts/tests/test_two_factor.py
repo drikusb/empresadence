@@ -219,14 +219,19 @@ class TwoFactorVerifyTest(TwoFactorTestCase):
 
         resp = self.client.post(VERIFY_URL, {'token': totp_code(self.device)})
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Too many failed attempts')
-        self.assertContains(resp, 'wait 30 seconds')
+        self.assertContains(resp, 'Too many codes that did not match have been entered')
+        self.assertContains(resp, 'paused for 30 seconds')
         self.assertNotIn(DEVICE_ID_SESSION_KEY, self.client.session)
+
+    def test_the_pause_is_explained_once(self):
+        for _ in range(6):
+            resp = self.client.post(VERIFY_URL, {'token': '000000'})
+        self.assertContains(resp, 'Too many codes that did not match have been entered', count=1)
 
     def test_rapid_retries_show_the_device_throttle_message(self):
         self.client.post(VERIFY_URL, {'token': '000000'})
         resp = self.client.post(VERIFY_URL, {'token': '000000'})
-        self.assertContains(resp, 'Too many failed attempts')
+        self.assertContains(resp, 'Too many codes that did not match have been entered')
 
     def test_already_verified_user_is_sent_on(self):
         self.mark_verified(self.device)
@@ -266,7 +271,7 @@ class TwoFactorDisableTest(TwoFactorTestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(resp['Location'], '/profile/')
         self.assertTrue(TOTPDevice.objects.filter(user=self.user).exists())
-        self.assertContains(self.client.get('/profile/'), 'was not disabled')
+        self.assertContains(self.client.get('/profile/'), 'Two-factor authentication is still on')
 
     def test_disable_is_post_only(self):
         self.mark_verified(self.device)
@@ -301,7 +306,7 @@ class TwoFactorBackupCodesTest(TwoFactorTestCase):
         self.mark_verified(self.device)
         resp = self.client.post(BACKUP_URL, {'password': 'not-it'})
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'not correct')
+        self.assertContains(resp, 'did not match your account')
         self.assertTrue(StaticToken.objects.filter(token=self.old_codes[0]).exists())
 
     def test_regenerate_replaces_codes_and_shows_them_once(self):

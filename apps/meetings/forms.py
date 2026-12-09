@@ -1,4 +1,6 @@
 from django import forms
+
+from apps.accounts.terminology import terms_for
 from django.utils.formats import date_format
 
 from .models import Meeting, SegueEntry, Headline, MeetingRating
@@ -20,6 +22,7 @@ class MeetingCreateForm(forms.ModelForm):
         if org:
             teams = Team.objects.filter(organization=org).order_by('name')
         self.fields['team'].queryset = teams
+        self.terms = terms_for(org)
 
     def clean(self):
         cleaned = super().clean()
@@ -30,7 +33,10 @@ class MeetingCreateForm(forms.ModelForm):
             ).exclude(pk=self.instance.pk)
             if clash.exists():
                 raise forms.ValidationError(
-                    f'{team.name} already has one scheduled for {date_format(scheduled_date, "j F Y")}.',
+                    f'This was not saved because {team.name} already has a '
+                    f'{self.terms.get("meeting", lower=True)} scheduled for '
+                    f'{date_format(scheduled_date, "j F Y")}. Choose another date, or open '
+                    f'the one already scheduled.',
                     code='duplicate',
                 )
         return cleaned

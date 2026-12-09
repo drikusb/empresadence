@@ -188,7 +188,7 @@ class CustomStructureRendersTest(TestCase):
 
     def test_a_section_the_organisation_does_not_have_is_refused(self):
         resp = self.client.get('/vision/edit/ten_year_target/', HTTP_HOST=HOST, follow=True)
-        self.assertContains(resp, 'Unknown section.')
+        self.assertContains(resp, 'That section could not be found, so nothing was changed')
 
     def test_removing_a_section_keeps_its_content_for_later(self):
         """Decision 2 in STRUCTURAL-CONFIGURABILITY.md: removal archives, never destroys."""

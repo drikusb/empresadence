@@ -57,10 +57,12 @@ class RockForm(TeamPickerMixin, forms.ModelForm):
                 Rock.visible_q(user) | current_parent
             ).order_by('-year', '-quarter', 'title')
             self.fields['owner'].error_messages['invalid_choice'] = (
-                f'That person is not a member of {team.name}.'
+                f'That person is not a member of {team.name}, so they cannot own this. '
+                f'Choose someone from {team.name}, or change the team first.'
             )
             self.fields['parent_rock'].error_messages['invalid_choice'] = (
-                f'The parent {terms.rock} must be on {team.name}.'
+                f'That parent {terms.rock} belongs to another team. '
+                f'Choose one from {team.name}, or change the team first.'
             )
         else:
             self.fields['owner'].queryset = User.objects.none()
@@ -97,13 +99,14 @@ class RockForm(TeamPickerMixin, forms.ModelForm):
             self.add_error(
                 'is_private',
                 f'A company-wide {self.terms.rock} is shown to the whole organisation, '
-                f'so it cannot also be private.',
+                f'so it cannot also be private. Untick one of the two, then save again.',
             )
         parent_rock = cleaned_data.get('parent_rock')
         if is_company_rock and parent_rock and not parent_rock.is_company_rock:
             self.add_error(
                 'parent_rock',
-                f'A company-wide {self.terms.rock} needs a company-wide parent, or no parent at all.',
+                f'A company-wide {self.terms.rock} needs a company-wide parent, or no parent '
+                f'at all. Choose a company-wide parent or clear this field, then save again.',
             )
 
         self._children_to_demote = Rock.objects.none()
@@ -120,6 +123,7 @@ class RockForm(TeamPickerMixin, forms.ModelForm):
                     titles = ', '.join(children.values_list('title', flat=True))
                     terms = self.terms
                     self.add_error(None, (
+                        f'This has not been saved yet. '
                         f'Demoting this {terms.rock} will also remove company-wide status from '
                         f'{count} child {terms.get("rock", count=count)}: {titles}. '
                         f'Check "Also remove company-wide status from this {terms.rock}’s '

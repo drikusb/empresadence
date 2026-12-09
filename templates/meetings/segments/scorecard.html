@@ -11,7 +11,7 @@
     <div class="d-flex align-items-center gap-2 py-1 border-bottom small">
         <div class="flex-grow-1">
             <span>{{ metric.name }}</span>
-            <span class="text-muted ms-1">({{ metric.get_goal_direction_display }} {{ metric.goal_value }})</span>
+            <span class="text-muted ms-1">({{ metric.format_goal }})</span>
         </div>
         <a href="{% url 'scorecards:detail' sc.pk %}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Enter value">
             <i class="bi bi-pencil" style="font-size:.7rem"></i>
@@ -31,6 +31,6 @@
 
 <div class="alert alert-info py-2 small mt-3">
     <i class="bi bi-info-circle me-1"></i>
-    Enter this week's numbers in the <a href="{% url 'scorecards:list' %}">{{ terms.scorecards }}</a> module,
-    then come back to review. Off-track items go to <a href="{% url 'issues:list' %}">{{ terms.issues }}</a>.
+    Enter this week's numbers in the <a href="{% url 'scorecards:list' %}" class="alert-link">{{ terms.scorecards }}</a> module,
+    then come back to review. Off-track items go to <a href="{% url 'issues:list' %}" class="alert-link">{{ terms.issues }}</a>.
 </div>

@@ -20,6 +20,7 @@ db.sqlite3
 coverage.xml
 htmlcov/
 .pytest_cache/
+a11y-report/
 
 # Environment
 .env
@@ -40,3 +41,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Documentation build output and the Vale packages fetched by `vale sync`
+docs/_build/
+docs/.vale/styles/Google/
+docs/.vale/styles/.vale-config/

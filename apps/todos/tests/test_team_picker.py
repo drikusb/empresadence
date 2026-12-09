@@ -127,7 +127,8 @@ class ToDoTeamPickerTest(TestCase):
         ))
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
-            resp.context['form'], 'owner', 'That person is not a member of Beta.'
+            resp.context['form'], 'owner', 'That person is not a member of Beta, so they cannot own this. '
+            'Choose someone from Beta, or change the team first.'
         )
 
     def test_linked_rock_on_the_old_team_gives_a_field_error(self):
@@ -142,7 +143,8 @@ class ToDoTeamPickerTest(TestCase):
         ))
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
-            resp.context['form'], 'linked_rock', 'The linked Priority must be on Beta.'
+            resp.context['form'], 'linked_rock', 'That Priority belongs to another team, so it cannot be linked here. '
+            'Choose one from Beta, or change the team first.'
         )
         todo.refresh_from_db()
         self.assertEqual(todo.team, self.alpha)
@@ -159,7 +161,8 @@ class ToDoTeamPickerTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
             resp.context['form'], 'linked_issue',
-            'The linked Blocker must have been raised by Beta.',
+            'That Blocker was raised by another team, so it cannot be linked here. '
+            'Choose one raised by Beta, or change the team first.',
         )
         todo.refresh_from_db()
         self.assertEqual(todo.team, self.alpha)

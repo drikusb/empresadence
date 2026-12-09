@@ -31,6 +31,7 @@ class Brand:
     primary_color: str = ''
     navbar_style: str = 'dark'
     support_email: str = ''
+    footer_credit: str = ''
 
     @property
     def navbar_classes(self):
@@ -53,7 +54,11 @@ class Brand:
 
 
 def default_brand():
-    return Brand(name=settings.DEFAULT_BRAND_NAME, tagline='Operating cadence for leadership teams')
+    return Brand(
+        name=settings.DEFAULT_BRAND_NAME,
+        tagline='Operating cadence for leadership teams',
+        footer_credit=settings.FOOTER_CREDIT,
+    )
 
 
 def brand_for(org):
@@ -67,4 +72,5 @@ def brand_for(org):
         primary_color=org.primary_color,
         navbar_style=org.navbar_style,
         support_email=org.support_email,
+        footer_credit=settings.FOOTER_CREDIT,
     )

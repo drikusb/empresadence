@@ -5,7 +5,11 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 def too_many_attempts_message(seconds):
     unit = 'second' if seconds == 1 else 'seconds'
-    return f'Too many failed attempts. Please wait {seconds} {unit} before trying again.'
+    return (
+        f'Too many codes that did not match have been entered, so codes are paused for '
+        f'{seconds} {unit} to protect your account. Nothing else is affected. '
+        f'Wait {seconds} {unit}, then enter the current code from your authenticator app.'
+    )
 
 
 def _throttle_message(device):
@@ -40,7 +44,9 @@ class TwoFactorSetupForm(forms.Form):
             raise forms.ValidationError(locked)
         if not self.device.verify_token(token):
             raise forms.ValidationError(
-                'That code did not match. Check the time on your phone and try again.'
+                'That code did not match, so two-factor authentication is not on yet. Codes change '
+                'every 30 seconds and rely on the clock on your phone being right. Check the '
+                'time on your phone, then enter the newest code.'
             )
         return token
 
@@ -76,7 +82,10 @@ class TwoFactorVerifyForm(forms.Form):
             if device.verify_token(token):
                 self.device = device
                 return token
-        raise forms.ValidationError('That code did not match. Please try again.')
+        raise forms.ValidationError(
+            'That code did not match. Enter the current 6-digit code from your authenticator '
+            'app, or one of your unused backup codes.'
+        )
 
 
 class PasswordConfirmForm(forms.Form):
@@ -95,5 +104,8 @@ class PasswordConfirmForm(forms.Form):
     def clean_password(self):
         password = self.cleaned_data['password']
         if not self.user.check_password(password):
-            raise forms.ValidationError('That password is not correct.')
+            raise forms.ValidationError(
+                'That password did not match your account. '
+                'Enter your current password and try again.'
+            )
         return password

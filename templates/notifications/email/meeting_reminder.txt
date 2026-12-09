@@ -1,6 +1,6 @@
 Hi {{ user.first_name|default:user.username }},
 
-Reminder: {{ meeting.team.name }} has a {{ terms.meeting }} scheduled for today ({{ meeting.scheduled_date|date:"N j, Y" }}).
+Reminder: {{ meeting.team.name }} has its {{ terms.meeting }} scheduled for today ({{ meeting.scheduled_date|date:"N j, Y" }}).
 
 View the {{ terms.meeting }}: {{ site_url }}{{ meeting.get_absolute_url }}
 

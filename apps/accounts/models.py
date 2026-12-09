@@ -117,10 +117,18 @@ class OrganizationDomain(models.Model):
     def clean(self):
         self.hostname = self.normalize(self.hostname)
         if not self.hostname:
-            raise ValidationError({'hostname': 'Enter a hostname.'})
+            raise ValidationError({
+                'hostname': (
+                    'Enter the hostname people will use to reach this organisation, '
+                    'such as acme.example.com.'
+                ),
+            })
         if any(ch in self.hostname for ch in '/:') or any(ch.isspace() for ch in self.hostname):
             raise ValidationError({
-                'hostname': 'Enter a bare hostname such as acme.example.com — no scheme, port or path.',
+                'hostname': (
+                    'Enter the hostname only, such as acme.example.com, '
+                    'without https://, a port number or a path.'
+                ),
             })
 
     def save(self, *args, **kwargs):

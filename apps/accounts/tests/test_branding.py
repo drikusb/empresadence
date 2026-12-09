@@ -239,3 +239,35 @@ class BrandingContextTest(TestCase):
         resp = self.client.get('/', HTTP_HOST='testserver')
         self.assertContains(resp, 'Mercury Consortium')
         self.assertContains(resp, 'navbar-dark bg-primary')
+
+
+class FooterCreditTest(TestCase):
+    """The footer's credit line comes from a setting, so an installation can replace or drop it."""
+
+    def setUp(self):
+        self.org = Organization.objects.create(name='Harbour Lights', tagline='Safe berths')
+        self.user = User.objects.create_user(username='ada', password='pw')
+        Membership.objects.create(user=self.user, organization=self.org)
+
+    def test_default_credit_is_unchanged(self):
+        self.assertEqual(default_brand().footer_credit, 'Built with Django & Bootstrap 5.')
+        self.assertEqual(brand_for(self.org).footer_credit, 'Built with Django & Bootstrap 5.')
+        self.client.force_login(self.user)
+        resp = self.client.get('/')
+        self.assertContains(resp, 'Harbour Lights &mdash; Safe berths.')
+        self.assertContains(resp, 'Built with Django &amp; Bootstrap 5.')
+
+    @override_settings(FOOTER_CREDIT='Run by Harbour Lights <IT>.')
+    def test_credit_can_be_replaced_and_is_escaped(self):
+        self.assertEqual(brand_for(self.org).footer_credit, 'Run by Harbour Lights <IT>.')
+        self.client.force_login(self.user)
+        resp = self.client.get('/')
+        self.assertContains(resp, 'Run by Harbour Lights &lt;IT&gt;.')
+        self.assertNotContains(resp, 'Built with Django')
+
+    @override_settings(FOOTER_CREDIT='')
+    def test_empty_setting_leaves_the_credit_out(self):
+        self.client.force_login(self.user)
+        resp = self.client.get('/')
+        self.assertContains(resp, 'Harbour Lights &mdash; Safe berths.')
+        self.assertNotContains(resp, 'Built with')
