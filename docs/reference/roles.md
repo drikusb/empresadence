@@ -8,12 +8,12 @@ Your organisation may have renamed some words. This page uses the default names.
 
 ## The three roles in an organisation
 
-A person has one role in each organisation they belong to. The role is set when they are invited.
+A person has one role in each organisation they belong to. The role is set when they are invited. An Admin can change it later.
 
 | Role | Summary |
 |---|---|
 | **Admin** | Manages the organisation: people, teams, settings, words, export and the audit log. Sees every team |
-| **Team Leader** | The same abilities as a Team Member. The role is a label only |
+| **Team Leader** | The same abilities as a Team Member. A Team Leader can also change who is in the teams they belong to |
 | **Team Member** | Works in the teams they belong to |
 
 One more kind of account sits outside organisations:
@@ -45,7 +45,9 @@ One more kind of account sits outside organisations:
 | Edit or delete a Weekly Meeting that has not started | Yes | Only if they scheduled it or are in its team | Only if they scheduled it or are in its team |
 | Edit the Vision and Delivery Board and the Org Chart | Yes | Yes | Yes |
 | See the **Users** page and invite people | Yes | No | No |
-| Create a team, edit a team, and change who is in it | Yes | No | No |
+| Create a team and edit a team | Yes | No | No |
+| Change who is in a team | Yes | Only for a team they are in | No |
+| Change a person's role | Yes | No | No |
 | Change **Organisation settings** (name, logo, colours) | Yes | No | No |
 | Change **Terminology** | Yes | No | No |
 | Export the organisation's data | Yes | No | No |
@@ -68,8 +70,11 @@ One more kind of account sits outside organisations:
 
 ## Change what a person can do
 
-There is no button in the app to change a person's role after they are invited.
-A site administrator can change it in the site administration at `/admin/`, under **Memberships**.
+An Admin can change a person's role on the **Users** page. See [Change what a person can do later](../how-to/invite-a-person.md#change-what-a-person-can-do-later).
+
+An organisation always keeps at least one Admin. Empresadence does not let you change the role of the only Admin.
+
+A **Team Leader** has no extra abilities in a team they are not in. To let a Team Leader change who is in a team, add them to that team.
 
 ## Site administration
 

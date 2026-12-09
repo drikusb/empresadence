@@ -48,6 +48,8 @@ The whole meeting takes 90 minutes. Your organisation may use a different agenda
 
 To find the meeting later, open **Weekly Meetings**. The list shows the meetings of the team named in the navigation bar.
 
+If you are in more than one team, select **All teams** to see the meetings of every team you are in, grouped by team. Select **This team** to go back. When your other teams have meetings, a link above the list says how many.
+
 ![The Weekly Meetings page listing three meetings with their date, team, status and a Start or View button.](../_static/screenshots/meeting-list.png)
 
 ## Change or cancel a scheduled meeting
