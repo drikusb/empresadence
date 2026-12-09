@@ -319,7 +319,11 @@ class TeamCreateView(LoginRequiredMixin, AdminRequiredMixin, CreateView):
     def form_valid(self, form):
         org = get_active_org(self.request)
         if not org:
-            messages.error(self.request, 'You must belong to an organisation first.')
+            messages.error(
+                self.request,
+                'The team was not created because your account is not in an organisation yet. '
+                'Ask an admin of your organisation to invite you, then add the team again.',
+            )
             return redirect('home')
         form.instance.organization = org
         messages.success(self.request, f'Team "{form.instance.name}" created.')
@@ -527,7 +531,12 @@ class UserInviteView(LoginRequiredMixin, AdminRequiredMixin, FormView):
     def form_valid(self, form):
         org = get_active_org(self.request)
         if not org:
-            messages.error(self.request, 'No organisation found.')
+            messages.error(
+                self.request,
+                'The invitation was not sent because your account is not working in an '
+                'organisation at the moment. Switch to the organisation you want to invite this person to, '
+                'then send it again.',
+            )
             return redirect('home')
 
         if form.existing_user is not None:

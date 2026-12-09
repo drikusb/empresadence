@@ -77,7 +77,7 @@ class DuplicateScheduleTest(ScheduledMeetingTestCase):
         self.client.force_login(self.scheduler)
         resp = self.client.post('/meetings/create/', {'team': self.team.pk, 'scheduled_date': DAY.isoformat()})
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Leadership already has one scheduled for 25 November 2026.')
+        self.assertContains(resp, 'Leadership already has a weekly meeting scheduled for 25 November')
         self.assertEqual(Meeting.objects.count(), 1)
 
 
@@ -107,7 +107,7 @@ class MeetingEditViewTest(ScheduledMeetingTestCase):
         self.client.force_login(self.scheduler)
         resp = self.client.post(self.url(), {'team': self.team.pk, 'scheduled_date': other.scheduled_date.isoformat()})
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'already has one scheduled')
+        self.assertContains(resp, 'already has a weekly meeting scheduled')
         self.meeting.refresh_from_db()
         self.assertEqual(self.meeting.scheduled_date, DAY)
 

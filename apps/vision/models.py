@@ -214,7 +214,10 @@ class VisionSectionDefinition(models.Model):
         )
         if clash:
             raise ValidationError(
-                {'key': f'Another section in this organisation already uses the key "{self.key}".'}
+                {'key': (
+                    f'Another section in this organisation already uses the key "{self.key}", '
+                    f'and each key can be used once. Enter a different key.'
+                )}
             )
 
 

@@ -50,8 +50,21 @@ class RockStatusOffTrackAlertTest(TestCase):
     def test_non_owner_forbidden_and_no_alert(self):
         self.client.force_login(self.other)
         resp = self.client.post(f'/rocks/{self.rock.pk}/status/', {'status': 'off_track'})
-        self.assertEqual(resp.status_code, 403)
+        self.assertContains(resp, "Your account can't do that", status_code=403)
+        self.assertContains(resp, 'Nothing has been changed', status_code=403)
+        self.rock.refresh_from_db()
+        self.assertNotEqual(self.rock.status, Rock.STATUS_OFF_TRACK)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_non_owner_check_in_is_refused_with_the_page_and_nothing_is_saved(self):
+        # A team-mate who can see the Rock but does not own it.
+        self.other.profile.teams.add(self.team)
+        self.client.force_login(self.other)
+        resp = self.client.post(
+            f'/rocks/{self.rock.pk}/checkins/add/', {'status': 'on_track', 'confidence': '5'},
+        )
+        self.assertContains(resp, "Your account can't do that", status_code=403)
+        self.assertFalse(self.rock.checkins.exists())
 
 
 class RockCompanyRockFormPermissionTest(TestCase):
@@ -199,7 +212,8 @@ class RockCompanyRockParentValidationTest(TestCase):
         ))
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(resp.context['form'], 'parent_rock',
-                              'A company-wide Priority needs a company-wide parent, or no parent at all.')
+                              'A company-wide Priority needs a company-wide parent, or no parent '
+                              'at all. Choose a company-wide parent or clear this field, then save again.')
         self.assertFalse(Rock.objects.filter(title='Child Rock').exists())
 
     def test_redisplayed_form_after_validation_error_keeps_the_submitted_due_date(self):
@@ -252,6 +266,7 @@ class RockCompanyRockParentValidationTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
             resp.context['form'], None,
+            'This has not been saved yet. '
             'Demoting this Priority will also remove company-wide status from '
             '1 child Priority: Company Child. Check "Also remove company-wide status '
             'from this Priority’s company-wide child Priorities" below and save again to confirm.'

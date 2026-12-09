@@ -22,6 +22,8 @@ urlpatterns = [
     path('', HomeView.as_view(), name='home'),
 ]
 
+handler500 = 'apps.accounts.error_views.server_error'
+
 # Appended last so apps.accounts' permission-checked /media/avatars/ view wins
 # over the development file server; only organisation logos are served openly.
 if settings.DEBUG:

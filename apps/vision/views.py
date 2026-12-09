@@ -114,7 +114,11 @@ class VTODetailView(LoginRequiredMixin, View):
     def get(self, request):
         org = get_active_org(request)
         if not org:
-            messages.warning(request, 'Set up your organisation first.')
+            messages.warning(
+                request,
+                'This page needs an organisation, and your account is not in one yet. '
+                'Ask an admin of your organisation to invite you.',
+            )
             return redirect('accounts:org_setup')
         vto = VTO.for_org(org)
         ctx = _build_context(vto, org)
@@ -148,7 +152,11 @@ class VTOSectionEditView(LoginRequiredMixin, View):
         org = get_active_org(request)
         spec = section_specs_for(org).get(key)
         if spec is None:
-            messages.error(request, 'Unknown section.')
+            messages.error(
+                request,
+                'That section could not be found, so nothing was changed. It may have been '
+                'removed. Choose a section below to edit it.',
+            )
             return redirect('vision:detail')
         vto = _get_vto(request)
         if not vto:

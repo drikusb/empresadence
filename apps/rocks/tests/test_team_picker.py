@@ -145,7 +145,8 @@ class RockTeamPickerTest(TestCase):
         ))
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
-            resp.context['form'], 'owner', 'That person is not a member of Beta.'
+            resp.context['form'], 'owner', 'That person is not a member of Beta, so they cannot own this. '
+            'Choose someone from Beta, or change the team first.'
         )
         # The owner choices now follow the chosen team, so the user can pick again.
         self.assertEqual(
@@ -161,7 +162,8 @@ class RockTeamPickerTest(TestCase):
         ))
         self.assertEqual(resp.status_code, 200)
         self.assertFormError(
-            resp.context['form'], 'parent_rock', 'The parent Priority must be on Beta.'
+            resp.context['form'], 'parent_rock', 'That parent Priority belongs to another team. '
+            'Choose one from Beta, or change the team first.'
         )
         rock.refresh_from_db()
         self.assertEqual(rock.team, self.alpha)

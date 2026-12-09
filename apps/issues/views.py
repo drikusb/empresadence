@@ -5,7 +5,8 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.shortcuts import redirect
 from django.urls import reverse_lazy, reverse
 from django.contrib import messages
-from django.http import HttpResponse, HttpResponseForbidden
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 
 from .models import Issue, IssueActivity
 from .forms import IssueForm, IssueStatusForm, IssueDelegateForm, IssueCommentForm
@@ -195,7 +196,7 @@ class IssueStatusView(LoginRequiredMixin, View):
     def post(self, request, pk):
         issue = _get_issue(request, pk)
         if not _can_edit(request.user, issue):
-            return HttpResponseForbidden()
+            raise PermissionDenied
         form = IssueStatusForm(request.POST, terms=get_terms(request))
         if form.is_valid():
             new_status = form.cleaned_data['status']
@@ -213,6 +214,10 @@ class IssueStatusView(LoginRequiredMixin, View):
             action = action_map.get(new_status, IssueActivity.ACTION_STATUS_CHANGED)
             notes = resolution_notes or f'Status changed from {old_status} to {new_status}.'
             _log(issue, request.user, action, notes=notes)
+        else:
+            for errors in form.errors.values():
+                for error in errors:
+                    messages.error(request, error)
         next_url = request.POST.get('next') or reverse('issues:detail', kwargs={'pk': pk})
         return redirect(next_url)
 
@@ -227,7 +232,7 @@ class IssueDelegateView(LoginRequiredMixin, View):
     def post(self, request, pk):
         issue = _get_issue(request, pk)
         if not _can_edit(request.user, issue):
-            return HttpResponseForbidden()
+            raise PermissionDenied
         form = IssueDelegateForm(
             request.POST, organization=issue.originating_team.organization
         )

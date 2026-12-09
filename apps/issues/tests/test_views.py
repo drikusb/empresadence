@@ -125,3 +125,38 @@ class IssueCompanyIssueFormPermissionTest(TestCase):
         )
         company_issue.refresh_from_db()
         self.assertFalse(company_issue.is_company_issue)
+
+
+class IssueStatusMessageTest(TestCase):
+    """A status change that fails validation says why instead of doing nothing."""
+
+    def setUp(self):
+        self.org = Organization.objects.create(name='Status Org')
+        self.team = Team.objects.create(organization=self.org, name='Status Team')
+        self.user = User.objects.create_user(username='issuestatususer', password='pw')
+        Membership.objects.create(user=self.user, organization=self.org, role=Membership.ROLE_ADMIN)
+        self.user.profile.teams.add(self.team)
+        self.issue = Issue.objects.create(
+            title='Needs notes', originating_team=self.team, created_by=self.user,
+        )
+        self.client.login(username='issuestatususer', password='pw')
+
+    def test_resolving_without_notes_shows_the_reason(self):
+        response = self.client.post(
+            f'/issues/{self.issue.pk}/status/',
+            {'status': Issue.STATUS_RESOLVED, 'resolution_notes': ''},
+            follow=True,
+        )
+        self.issue.refresh_from_db()
+        self.assertNotEqual(self.issue.status, Issue.STATUS_RESOLVED)
+        self.assertContains(response, 'was not marked as resolved because the notes are empty')
+
+    def test_resolving_with_notes_shows_no_error(self):
+        response = self.client.post(
+            f'/issues/{self.issue.pk}/status/',
+            {'status': Issue.STATUS_RESOLVED, 'resolution_notes': 'Fixed the booking form.'},
+            follow=True,
+        )
+        self.issue.refresh_from_db()
+        self.assertEqual(self.issue.status, Issue.STATUS_RESOLVED)
+        self.assertNotContains(response, 'was not marked as resolved')

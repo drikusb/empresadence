@@ -482,7 +482,7 @@ class OrganizationExportViewTest(MediaRootMixin, TestCase):
         resp = self.client.post(self.url, {'password': 'nope'})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp['Content-Type'].split(';')[0], 'text/html')
-        self.assertContains(resp, 'That password is not right')
+        self.assertContains(resp, 'so the export was not started')
         self.assertFalse(AuditEvent.objects.filter(action='organization.exported').exists())
 
     def test_right_password_downloads_the_archive_and_records_it(self):
