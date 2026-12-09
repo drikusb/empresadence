@@ -50,6 +50,7 @@ Empresadence reads its settings from environment variables. Copy `.env.example` 
 | `MEDIA_ACCEL_REDIRECT` | `False` | Set `True` behind the bundled Nginx, so Nginx sends profile pictures after Django has checked the request |
 | `DJANGO_LOG_LEVEL` | `WARNING` | Production only. Log level for Django's own messages |
 | `EXTRA_INSTALLED_APPS` | Empty | Extra Django apps to load, separated by commas. They must be installed in the image |
+| `EXTRA_USER_MENU_LINKS` | Empty | Extra links in the signed-in user's menu, as a JSON list. See `.env.example` for the format |
 
 `manage.py` uses `config.settings.development` unless `DJANGO_SETTINGS_MODULE` is set. The web server entry point, `config/wsgi.py`, uses `config.settings.production`.
 
@@ -70,6 +71,7 @@ Empresadence reads its settings from environment variables. Copy `.env.example` 
 | Variable | Default | What it does |
 |---|---|---|
 | `BRAND_NAME` | `Empresadence` | Name shown in the navigation bar, page titles and emails when no organisation's own name applies |
+| `FOOTER_CREDIT` | `Built with Django & Bootstrap 5.` | Credit line in the page footer. Set it to other text, or to nothing, for a white-labelled installation |
 | `INVITATION_EXPIRY_DAYS` | `14` | How many days an invitation to someone who already has an account stays open |
 | `OTP_TOTP_ISSUER` | `Empresadence` | Name shown in authenticator apps for two-step sign-in |
 | `EXPORT_MAX_BYTES` | `524288000` | Largest archive the browser export builds, in bytes. The default is 500 MB. The `export_organization` command has no limit |

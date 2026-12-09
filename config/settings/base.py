@@ -42,6 +42,10 @@ INSTALLED_APPS = [
 # EXTRA_INSTALLED_APPS=django.contrib.sites,my_company.sso
 INSTALLED_APPS += config('EXTRA_INSTALLED_APPS', default='', cast=Csv())
 
+# Extra links for the signed-in user's menu, as a JSON list, so such apps can
+# be reached without overriding base.html. See apps/accounts/menu_links.py.
+EXTRA_USER_MENU_LINKS = config('EXTRA_USER_MENU_LINKS', default='')
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
