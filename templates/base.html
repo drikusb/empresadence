@@ -22,9 +22,9 @@
                 {% else %}
                 <i class="bi bi-diagram-3-fill me-1"></i>
                 {% endif %}
-                {{ brand.name }}
+                <span class="text-truncate" title="{{ brand.name }}">{{ brand.name }}</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarMain">
@@ -87,14 +87,13 @@
                     </li>
                 </ul>
                 {# Global search #}
-                <form method="get" action="{% url 'accounts:search' %}" class="d-flex me-2 my-1 my-lg-0" role="search">
+                <form method="get" action="{% url 'accounts:search' %}" class="navbar-search d-flex me-2 my-1 my-lg-0" role="search">
                     <div class="input-group input-group-sm" style="width:220px">
-                        <input type="search" name="q" id="global-search-input"
-                               class="form-control bg-dark text-white border-secondary"
+                        <input type="search" name="q" id="global-search-input" aria-label="Search"
+                               class="form-control"
                                placeholder="Search… (/)"
-                               value="{{ request.GET.q|default:'' }}"
-                               style="color:#fff !important;">
-                        <button type="submit" class="btn btn-outline-secondary">
+                               value="{{ request.GET.q|default:'' }}">
+                        <button type="submit" class="btn" aria-label="Search">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
@@ -105,7 +104,7 @@
                     <li class="nav-item dropdown me-2">
                         <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-people-fill"></i>
-                            <span class="d-none d-md-inline">
+                            <span class="navbar-label d-none d-md-inline-block text-truncate">
                                 {% if user_orgs|length > 1 %}{{ active_org.name }} &rsaquo; {% endif %}{{ active_team.name|default:"No team" }}
                             </span>
                         </a>
@@ -161,7 +160,7 @@
                     {% endif %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle me-1"></i>{{ user.get_full_name|default:user.username }}
+                            <i class="bi bi-person-circle me-1"></i><span class="navbar-label d-inline-block text-truncate align-bottom">{{ user.get_full_name|default:user.username }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-1"></i>My Profile</a></li>
@@ -172,6 +171,9 @@
                             {% endif %}
                             <li><a class="dropdown-item" href="{% url 'accounts:team_list' %}"><i class="bi bi-people me-1"></i>Teams</a></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}"><i class="bi bi-person-lines-fill me-1"></i>Users</a></li>
+                            {% for link in extra_user_menu_links %}
+                            <li><a class="dropdown-item" href="{{ link.url }}">{% if link.icon %}<i class="bi {{ link.icon }} me-1"></i>{% endif %}{{ link.label }}</a></li>
+                            {% endfor %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-1"></i>Admin</a></li>
                             <li><hr class="dropdown-divider"></li>
@@ -199,7 +201,7 @@
                     {% for message in messages %}
                     <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                     {% endfor %}
                 </div>
@@ -213,7 +215,7 @@
         <div class="container-fluid">
             <small class="text-muted">
                 {{ brand.name }}{% if brand.tagline %} &mdash; {{ brand.tagline }}{% endif %}.
-                Built with Django &amp; Bootstrap 5.
+                {{ brand.footer_credit }}
                 {% if brand.support_email %}
                 &middot; <a href="mailto:{{ brand.support_email }}" class="text-muted">Support</a>
                 {% endif %}

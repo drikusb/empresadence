@@ -17,7 +17,7 @@
 {# ── Header ─────────────────────────────────────────────────────────────── #}
 <div class="d-flex align-items-start justify-content-between mb-3 no-print">
     <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'meetings:list' %}" class="btn btn-sm btn-outline-secondary">
+        <a href="{% url 'meetings:list' %}" class="btn btn-sm btn-outline-secondary" aria-label="Back to {{ terms.meetings }}">
             <i class="bi bi-arrow-left"></i>
         </a>
         <div>
@@ -91,7 +91,7 @@
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body p-3 text-center">
                 {% if avg_rating %}
-                <div style="font-size:2.5rem" class="fw-bold {% if avg_rating >= 8 %}text-success{% elif avg_rating >= 6 %}text-warning{% else %}text-danger{% endif %}">
+                <div style="font-size:2.5rem" class="fw-bold {% if avg_rating >= 8 %}text-success{% elif avg_rating >= 6 %}text-warning-emphasis{% else %}text-danger{% endif %}">
                     {{ avg_rating }}/10
                 </div>
                 <div class="text-muted small">Average rating</div>
@@ -261,7 +261,7 @@
                 </h6>
                 <form method="post" action="{% url 'meetings:note_save' meeting.pk %}">
                     {% csrf_token %}
-                    <textarea name="notes" class="form-control form-control-sm mb-2" rows="3"
+                    <textarea name="notes" class="form-control form-control-sm mb-2" rows="3" aria-label="{{ segment_name }} notes"
                               placeholder="Capture key points, decisions, or follow-ups from this segment…">{% if current_note %}{{ current_note.text }}{% endif %}</textarea>
                     <div class="d-flex align-items-center gap-2">
                         <button type="submit" class="btn btn-sm btn-outline-secondary">

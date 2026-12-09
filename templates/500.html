@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We couldn't show that page</title>
+    {# Self-contained on purpose: no base template, no static files and no context processors, so this page still renders when one of those is what failed. #}
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; color: #212529; line-height: 1.5; }
+        main { max-width: 34rem; margin: 0 auto; padding: 4rem 1.25rem; text-align: center; }
+        h1 { font-size: 1.75rem; margin: 0 0 1rem; }
+        p { color: #495057; margin: 0 0 1rem; }
+        .reference { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #212529; background: #e9ecef; border-radius: .375rem; padding: .1rem .5rem; }
+        a.button { display: inline-block; margin-top: .5rem; padding: .5rem 1rem; border-radius: .375rem; background: #212529; color: #fff; text-decoration: none; }
+        a.button:focus-visible { outline: 3px solid #212529; outline-offset: 3px; }
+        a { color: #212529; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>We couldn't show that page</h1>
+    <p>
+        The page could not be shown because of a technical issue on our end. It is not something you did.
+        If you were saving a form, that change may not have been saved, so please check it before entering it again.
+        Everything saved before this is unaffected.
+    </p>
+    <p>
+        Please try again in a minute. If it happens again,
+        {% if support_email %}write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}tell one of your organisation's admins{% endif %}
+        and quote reference <span class="reference">{{ reference }}</span> so the fault can be found in the log.
+    </p>
+    <a class="button" href="/">Back to the dashboard</a>
+</main>
+</body>
+</html>

@@ -66,6 +66,15 @@ class MeetingReminderEmailTest(TestCase):
         self.assertTrue(sent)
         self.assertIn('Meeting Team', mail.outbox[0].subject)
 
+    def test_body_puts_no_article_before_the_meeting_word(self):
+        # 'a' cannot be right for every word an organisation may choose.
+        self.org.terminology = {'meeting': 'Operations Huddle'}
+        self.org.save()
+        send_meeting_reminder(self.user, self.meeting)
+        body = mail.outbox[0].body
+        self.assertIn('Meeting Team has its Operations Huddle scheduled for today', body)
+        self.assertNotIn('has a Operations Huddle', body)
+
     def test_skips_when_opted_out(self):
         pref = NotificationPreference.for_user(self.user)
         pref.meeting_reminders = False

@@ -38,6 +38,9 @@ class OrganizationDomainMiddleware:
         request.org_domain = self.resolve(request_hostname(request))
         request.host_org = request.org_domain.organization if request.org_domain else None
         if request.host_org is not None and self.is_locked_out(request):
+            # 403.html reads this to explain that the whole address is closed to
+            # this account, as distinct from one page or action being limited.
+            request.locked_out_of_org = True
             raise PermissionDenied('You do not have access to this organisation.')
         return self.get_response(request)
 

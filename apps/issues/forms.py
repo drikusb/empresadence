@@ -50,7 +50,8 @@ class IssueForm(TeamPickerMixin, forms.ModelForm):
                 .order_by('title')
             )
             self.fields['linked_rocks'].error_messages['invalid_choice'] = (
-                f'Linked {terms_for(team.organization).rocks} must be on {team.name}.'
+                f'One of those {terms_for(team.organization).rocks} belongs to another team, '
+                f'so it cannot be linked here. Choose only ones from {team.name}.'
             )
         else:
             self.fields['delegated_to_team'].queryset = Team.objects.none()
@@ -68,10 +69,16 @@ class IssueForm(TeamPickerMixin, forms.ModelForm):
         target_year = cleaned_data.get('target_year')
         if issue_type == Issue.TYPE_LONG_TERM:
             if not target_quarter:
-                self.add_error('target_quarter', f'Required for long-term {self.terms.issues.lower()}.')
+                self.add_error(
+                    'target_quarter',
+                    f'Choose a target quarter. Long-term {self.terms.issues.lower()} are '
+                    f'planned for a quarter, so this cannot be left empty.',
+                )
             if not target_year:
                 self.add_error(
-                    'target_year', f'Required for long-term {self.terms.issues.lower()}.'
+                    'target_year',
+                    f'Enter a target year. Long-term {self.terms.issues.lower()} are planned for '
+                    f'a quarter in a given year, so this cannot be left empty.',
                 )
         elif 'is_company_issue' in cleaned_data:
             # Company-wide only means anything for long-term issues, the VTO only
@@ -111,7 +118,8 @@ class IssueStatusForm(forms.Form):
         if status == Issue.STATUS_RESOLVED and not notes:
             self.add_error(
                 'resolution_notes',
-                f'Please describe how this {self.terms.issue.lower()} was resolved.',
+                f'This {self.terms.issue.lower()} was not marked as resolved because the notes '
+                f'are empty. Describe how it was resolved, then save again.',
             )
         return cleaned_data
 

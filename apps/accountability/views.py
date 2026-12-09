@@ -44,7 +44,11 @@ class ChartView(LoginRequiredMixin, View):
     def get(self, request):
         org = _get_org(request)
         if not org:
-            messages.warning(request, 'Set up your organisation first.')
+            messages.warning(
+                request,
+                'This page needs an organisation, and your account is not in one yet. '
+                'Ask an admin of your organisation to invite you.',
+            )
             return redirect('accounts:org_setup')
         roots = _build_tree(org)
         has_nodes = AccountabilityNode.objects.filter(organization=org).exists()

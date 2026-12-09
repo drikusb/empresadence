@@ -35,7 +35,10 @@ class ExportConfirmForm(forms.Form):
     def clean_password(self):
         password = self.cleaned_data['password']
         if not self.user.check_password(password):
-            raise forms.ValidationError('That password is not right. Please try again.')
+            raise forms.ValidationError(
+                'That password did not match your account, so the export was not started. '
+                'Enter your current password and try again.'
+            )
         return password
 
 
@@ -85,8 +88,9 @@ class OrganizationExportView(LoginRequiredMixin, FormView):
         except ArchiveTooLarge:
             archive.close()
             form.add_error(None, (
-                f'This organisation\'s data is larger than the {self.max_megabytes()} MB '
-                f'limit for downloads from the browser. Ask whoever runs this server to '
+                f'The export was not created because this organisation\'s data is larger than '
+                f'the {self.max_megabytes()} MB limit for downloads from the browser. Nothing has '
+                f'been changed. Ask whoever runs this server to '
                 f'export it with "python manage.py export_organization {self.org.slug}".'
             ))
             return self.form_invalid(form)

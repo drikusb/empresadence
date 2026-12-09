@@ -1,5 +1,6 @@
 from pathlib import Path
 from decouple import config, Csv
+from django.contrib.messages import constants as message_levels
 
 # /root/brains/eos
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -41,6 +42,10 @@ INSTALLED_APPS = [
 # Deployments can enable third-party or private apps without forking, e.g.
 # EXTRA_INSTALLED_APPS=django.contrib.sites,my_company.sso
 INSTALLED_APPS += config('EXTRA_INSTALLED_APPS', default='', cast=Csv())
+
+# Extra links for the signed-in user's menu, as a JSON list, so such apps can
+# be reached without overriding base.html. See apps/accounts/menu_links.py.
+EXTRA_USER_MENU_LINKS = config('EXTRA_USER_MENU_LINKS', default='')
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -155,3 +160,17 @@ INVITATION_EXPIRY_DAYS = config('INVITATION_EXPIRY_DAYS', default=14, cast=int)
 # Name shown in the navbar, page titles and emails when no organisation
 # branding applies (the main host's login page, for instance).
 DEFAULT_BRAND_NAME = config('BRAND_NAME', default='Empresadence')
+
+# Credit line in the page footer. Set FOOTER_CREDIT to other text to replace
+# it, or to nothing to leave it out, as a white-labelled installation may want.
+FOOTER_CREDIT = config('FOOTER_CREDIT', default='Built with Django & Bootstrap 5.')
+
+# Bootstrap's red alert is "alert-danger". Django tags an error message
+# "error", and base.html builds the class from the tag, so without this an
+# error is shown as unstyled text. "error" is kept as a second class because
+# the Django admin styles its own messages by it.
+MESSAGE_TAGS = {message_levels.ERROR: 'danger error'}
+
+# A form sent after its security token has expired gets a page that says so
+# and what to do, in place of Django's bare "Forbidden (403)".
+CSRF_FAILURE_VIEW = 'apps.accounts.error_views.csrf_failure'

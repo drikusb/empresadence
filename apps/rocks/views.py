@@ -10,7 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy, reverse
 from django.utils.http import urlencode
 from django.contrib import messages
-from django.http import HttpResponseForbidden, HttpResponse
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 
 from .models import Rock, RockCheckin, RockDependency, RockMilestone
 from .forms import RockForm, RockStatusForm, RockDependencyForm
@@ -314,7 +315,7 @@ class RockStatusView(LoginRequiredMixin, View):
         if form.is_valid():
             new_status = form.cleaned_data['status']
             if not _can_edit(request.user, rock):
-                return HttpResponseForbidden()
+                raise PermissionDenied
             was_off_track = rock.status == Rock.STATUS_OFF_TRACK
             rock.status = new_status
             rock.save(update_fields=['status', 'updated_at'])
@@ -335,11 +336,15 @@ class RockCheckinCreateView(LoginRequiredMixin, View):
     def post(self, request, pk):
         rock = _visible_rock_or_404(request, pk)
         if not _can_edit(request.user, rock):
-            return HttpResponseForbidden()
+            raise PermissionDenied
 
         confidence = request.POST.get('confidence')
         if confidence not in (Rock.STATUS_ON_TRACK, Rock.STATUS_OFF_TRACK):
-            messages.error(request, 'Please choose On Track or Off Track for the check-in.')
+            messages.error(
+                request,
+                'The check-in was not saved because no status was chosen. '
+                'Choose On Track or Off Track and save it again.',
+            )
             return redirect('rocks:detail', pk=pk)
 
         RockCheckin.objects.create(
@@ -409,7 +414,12 @@ class RockDependencyCreateView(LoginRequiredMixin, View):
             dep.save()
             messages.success(request, 'Dependency added.')
         else:
-            messages.error(request, 'Could not add dependency. Please check your selection.')
+            word = get_terms(request).get('rock', lower=True)
+            messages.error(
+                request,
+                f'The dependency was not added because no {word} was chosen, or the one chosen '
+                f'is no longer available. Choose one from the list and add it again.',
+            )
         return redirect('rocks:detail', pk=pk)
 
 
@@ -453,7 +463,11 @@ class MilestoneCreateView(LoginRequiredMixin, View):
             )
             messages.success(request, f'{terms.milestone} added.')
         else:
-            messages.error(request, f'{terms.milestone} title is required.')
+            messages.error(
+                request,
+                f'The {terms.get("milestone", lower=True)} was not added because it has no title. '
+                f'Type a title and add it again.',
+            )
         return redirect('rocks:detail', pk=pk)
 
 
