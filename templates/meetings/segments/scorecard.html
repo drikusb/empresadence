@@ -11,7 +11,7 @@
     <div class="d-flex align-items-center gap-2 py-1 border-bottom small">
         <div class="flex-grow-1">
             <span>{{ metric.name }}</span>
-            <span class="text-muted ms-1">({{ metric.get_goal_direction_display }} {{ metric.goal_value }})</span>
+            <span class="text-muted ms-1">({{ metric.format_goal }})</span>
         </div>
         <a href="{% url 'scorecards:detail' sc.pk %}" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Enter value">
             <i class="bi bi-pencil" style="font-size:.7rem"></i>
