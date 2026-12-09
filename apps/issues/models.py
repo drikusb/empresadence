@@ -70,11 +70,16 @@ class Issue(models.Model):
     def get_absolute_url(self):
         return reverse('issues:detail', kwargs={'pk': self.pk})
 
+    @classmethod
+    def status_label(cls, status, terms):
+        """The text for a status value, with ``in_ids`` taking the organisation's own word."""
+        if status == cls.STATUS_IN_IDS:
+            return f'In {terms.ids}'
+        return dict(cls.STATUS_CHOICES).get(status, status)
+
     def get_status_display(self):
-        """The badge text for ``status``, with ``in_ids`` taking the organisation's own word."""
-        if self.status == self.STATUS_IN_IDS:
-            return f'In {terms_for(self.originating_team.organization).ids}'
-        return dict(self.STATUS_CHOICES).get(self.status, self.status)
+        """The badge text for ``status``, in the organisation's own words."""
+        return self.status_label(self.status, terms_for(self.originating_team.organization))
 
     # ── State helpers ────────────────────────────────────────────────────────
 
@@ -139,14 +144,70 @@ class IssueActivity(models.Model):
         User, on_delete=models.SET_NULL, null=True, related_name='issue_activities'
     )
     action = models.CharField(max_length=30, choices=ACTION_CHOICES)
+    # Typed text (a comment, the resolution notes), the sentences not yet moved
+    # to ``data`` (delegation, a move between teams) and anything saved before
+    # ``data`` existed that the migration did not recognise.
     notes = models.TextField(blank=True)
+    # What the app recorded: ``{'kind': KIND_..., ...}`` with the facts as they
+    # were at the time. The sentence is written from it when it is shown, so it
+    # follows the organisation's terminology and can be reworded or translated.
+    data = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    KIND_ROCK_LINKED = 'rock_linked'
+    KIND_ROCK_UNLINKED = 'rock_unlinked'
+    KIND_STATUS_CHANGED = 'status_changed'
+    KIND_FROM_METRIC = 'from_metric'
+    KIND_FROM_TODO = 'from_todo'
+    KIND_FROM_HEADLINE = 'from_headline'
+    KIND_DROPPED = 'dropped'  # older entries; the heading already says it
 
     class Meta:
         ordering = ['created_at']
 
     def __str__(self):
         return f'{self.get_action_display()} on "{self.issue}" by {self.actor}'
+
+    def heading(self, terms):
+        """The action's name in the organisation's own words."""
+        if self.action == self.ACTION_ROCK_LINKED:
+            return f'{terms.rock} Linked'
+        if self.action == self.ACTION_ROCK_UNLINKED:
+            return f'{terms.rock} Unlinked'
+        return self.get_action_display()
+
+    def describe(self, terms):
+        """The sentence under the heading: built from ``data``, else ``notes`` as saved."""
+        data = self.data if isinstance(self.data, dict) else {}
+        kind = data.get('kind')
+
+        def fact(key):
+            # Only text is expected. Anything else (a hand-edited row, an odd
+            # import) is shown as nothing and must not break the page.
+            value = data.get(key)
+            return value if isinstance(value, str) else ''
+
+        if kind == self.KIND_ROCK_LINKED:
+            return f'Linked to {terms.rock} "{fact("title")}".'
+        if kind == self.KIND_ROCK_UNLINKED:
+            return f'Unlinked from {terms.rock} "{fact("title")}".'
+        if kind == self.KIND_STATUS_CHANGED:
+            return (
+                f'Status changed from {Issue.status_label(fact("from"), terms)} '
+                f'to {Issue.status_label(fact("to"), terms)}.'
+            )
+        if kind == self.KIND_FROM_METRIC:
+            return f'Created from off-track {terms.scorecard} metric "{fact("name")}".'
+        if kind == self.KIND_FROM_TODO:
+            return f'Created by escalating overdue {terms.todo} "{fact("title")}".'
+        if kind == self.KIND_FROM_HEADLINE:
+            return (
+                f'Escalated from {terms.meeting} {terms.get("headline", lower=True)} '
+                f'on {fact("date")}.'
+            )
+        if kind == self.KIND_DROPPED:
+            return ''
+        return self.notes
 
     @property
     def icon(self):

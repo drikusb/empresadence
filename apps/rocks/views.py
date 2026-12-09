@@ -525,7 +525,7 @@ class RockIssueLinkView(LoginRequiredMixin, View):
         IssueActivity.objects.create(
             issue=issue, actor=request.user,
             action=IssueActivity.ACTION_ROCK_LINKED,
-            notes=f'Linked to Rock "{rock.title}".',
+            data={'kind': IssueActivity.KIND_ROCK_LINKED, 'title': rock.title},
         )
         messages.success(request, f'{get_terms(request).issue} "{issue.title}" linked.')
         return redirect('rocks:detail', pk=pk)
@@ -541,7 +541,7 @@ class RockIssueUnlinkView(LoginRequiredMixin, View):
         IssueActivity.objects.create(
             issue=issue, actor=request.user,
             action=IssueActivity.ACTION_ROCK_UNLINKED,
-            notes=f'Unlinked from Rock "{rock.title}".',
+            data={'kind': IssueActivity.KIND_ROCK_UNLINKED, 'title': rock.title},
         )
         messages.success(request, f'{get_terms(request).issue} "{issue.title}" unlinked.')
         return redirect('rocks:detail', pk=pk)

@@ -5,6 +5,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from apps.accounts.models import Membership, Organization, OrganizationDomain, Team
+from apps.accounts.terminology import terms_for
 from apps.issues.models import Issue
 from apps.rocks.models import Rock
 from apps.todos.models import ToDo
@@ -169,11 +170,17 @@ class ToDoTerminologyTest(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn('Problem created from "Send proposal".', self.message_texts(resp))
 
-        # What is stored on the Issue keeps the standard words: stored text is
+        # The description is stored text, so it keeps the standard words: it is
         # not rewritten when an organisation renames things.
         todo.refresh_from_db()
         self.assertIn('overdue To-Do', todo.linked_issue.description)
-        self.assertIn('overdue To-Do', todo.linked_issue.activity.first().notes)
+        # The activity entry stores the facts, and is worded when it is shown.
+        entry = todo.linked_issue.activity.first()
+        self.assertEqual(entry.data, {'kind': 'from_todo', 'title': 'Send proposal'})
+        self.assertEqual(
+            entry.describe(terms_for(self.acme)),
+            'Created by escalating overdue Task "Send proposal".',
+        )
 
     # ── Another organisation ─────────────────────────────────────────────────
 
