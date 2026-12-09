@@ -181,8 +181,7 @@
                     </div>
                 </div>
                 <p class="text-muted small mb-3">
-                    {{ terms.core_values }}, Purpose and Niche, Long-Range Target, Marketing Strategy,
-                    Mid-Range Picture, 1-Year Plan, {{ terms.rocks }}, and {{ terms.issues }} List.
+                    {{ terms.core_values }}, {% for label in vision_group_labels %}{{ label }}, {% endfor %}{{ terms.rocks }}, and {{ terms.issues }} List.
                 </p>
                 <a href="{% url 'vision:detail' %}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-map me-1"></i>View {{ terms.vto }}
@@ -235,15 +234,15 @@
                     </div>
                     <div>
                         <h5 class="card-title mb-0">{{ terms.accountability_chart }}</h5>
-                        <small class="text-muted">Right people, right seats</small>
+                        <small class="text-muted">Right people, right {{ terms.seats|lower }}</small>
                     </div>
                 </div>
                 <p class="text-muted small mb-3">
-                    Map every seat in your organisation to a person and their
-                    specific accountabilities. See vacant seats instantly.
+                    Map every {{ terms.seat|lower }} in your organisation to a person and their
+                    specific accountabilities. See vacant {{ terms.seats|lower }} instantly.
                 </p>
                 <a href="{% url 'accountability:chart' %}" class="btn btn-outline-dark btn-sm">
-                    <i class="bi bi-people me-1"></i>View Chart
+                    <i class="bi bi-people me-1"></i>View {{ terms.accountability_chart }}
                 </a>
             </div>
         </div>
