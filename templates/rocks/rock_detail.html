@@ -173,7 +173,7 @@
                 <form method="post" action="{% url 'rocks:milestone_add' rock.pk %}">
                     {% csrf_token %}
                     <div class="d-flex gap-2 align-items-start mb-2">
-                        <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a {{ terms.milestone|lower }}…" aria-label="{{ terms.milestone }} title" required>
+                        <input type="text" name="title" class="form-control form-control-sm" placeholder="New {{ terms.milestone|lower }}…" aria-label="{{ terms.milestone }} title" required>
                         <input type="date" name="due_date" class="form-control form-control-sm" style="max-width:140px" aria-label="{{ terms.milestone }} due date">
                         <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">
                             <i class="bi bi-plus"></i> Add
@@ -463,7 +463,7 @@
                     <div class="mb-2">
                         <select name="{{ dependency_form.depends_on_rock.html_name }}" aria-label="{{ terms.rock }} this one depends on"
                                 class="form-select form-select-sm {% if dependency_form.depends_on_rock.errors %}is-invalid{% endif %}">
-                            <option value="">— Select a {{ terms.rock }} —</option>
+                            <option value="">— Select {{ terms.rock }} —</option>
                             {% for val, label in dependency_form.depends_on_rock.field.choices %}
                             {% if val %}
                             <option value="{{ val }}">{{ label }}</option>
@@ -503,7 +503,7 @@
                     {% csrf_token %}
                     <div class="mb-2">
                         <select name="issue_id" class="form-select form-select-sm" aria-label="{{ terms.issue }} to link">
-                            <option value="">— Select an {{ terms.issue }} —</option>
+                            <option value="">— Select {{ terms.issue }} —</option>
                             {% for issue in linkable_issues %}
                             <option value="{{ issue.pk }}">[{{ issue.get_status_display }}] {{ issue.title }}</option>
                             {% endfor %}

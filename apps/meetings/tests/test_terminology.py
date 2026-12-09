@@ -132,11 +132,17 @@ class MeetingTerminologyTest(TestCase):
         self.assertContains(resp, 'Objective Review')
         self.assertNotContains(resp, 'Rock Review')
 
+    def test_problem_solving_segment_puts_no_article_before_the_action_word(self):
+        self.start_at_segment(self.meeting, 5)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        self.assertContains(resp, 'create the Action and move on')
+        self.assertNotContains(resp, 'create a Action')
+
     def test_create_page_and_message_use_the_organisations_meeting_name(self):
         resp = self.client.get('/meetings/create/', HTTP_HOST=MERCURY)
         self.assertContains(resp, '<title>Schedule Weekly Meeting — Mercury Org</title>', html=True)
         self.assertContains(resp, 'Schedule Weekly Meeting</h1>')
-        self.assertContains(resp, 'A Weekly Meeting runs 90 minutes')
+        self.assertContains(resp, 'Each Weekly Meeting runs 90 minutes')
         self.assertContains(resp, 'bi-calendar-plus me-1"></i>Schedule Weekly Meeting')
         self.assertNotContains(resp, 'Schedule Meeting<')
         resp = self.client.post(

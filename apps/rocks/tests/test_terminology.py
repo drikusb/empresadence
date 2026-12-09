@@ -2,6 +2,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 
 from apps.accounts.models import Membership, Organization, OrganizationDomain, Team
+from apps.issues.models import Issue
 from apps.rocks.forms import RockDependencyForm, RockForm
 from apps.rocks.models import Rock
 
@@ -45,7 +46,7 @@ class RockTerminologyTest(TestCase):
         self.other_rock = make_rock(self.team, self.user, 'Hire a designer')
 
         self.default_org, self.default_team, self.default_user = make_org('Silavapi', SILAVAPI)
-        make_rock(self.default_team, self.default_user, 'Open the shop')
+        self.default_rock = make_rock(self.default_team, self.default_user, 'Open the shop')
         make_rock(self.default_team, self.default_user, 'Close the books')
 
         self.quarter_label = f'Q{Rock.current_quarter()} {Rock.current_year()}'
@@ -138,10 +139,35 @@ class RockTerminologyTest(TestCase):
         resp = self.get(f'/rocks/{self.rock.pk}/')
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, '<i class="bi bi-flag me-1"></i>Phases')
-        self.assertContains(resp, 'placeholder="Add a phase…"')
-        self.assertContains(resp, '— Select a Objective —')
+        self.assertContains(resp, 'placeholder="New phase…"')
+        self.assertContains(resp, '— Select Objective —')
         self.assertNotContains(resp, 'Milestone')
         self.assertNotContains(resp, 'Add a milestone')
+
+    def test_no_article_is_placed_in_front_of_a_configurable_word(self):
+        # 'a' or 'an' cannot be right for every word an organisation may choose:
+        # the defaults gave 'Select an Blocker', a rename gave 'Select a Objective'.
+        Issue.objects.create(title='Supplier is late', originating_team=self.team, created_by=self.user)
+        Issue.objects.create(
+            title='Till keeps freezing', originating_team=self.default_team, created_by=self.default_user,
+        )
+        for user, host, rock, expected in [
+            (self.user, MERCURY, self.rock, ['— Select Objective —', '— Select Blocker —', 'New phase…']),
+            (self.default_user, SILAVAPI, self.default_rock,
+             ['— Select Priority —', '— Select Blocker —', 'New step…']),
+        ]:
+            self.client.force_login(user)
+            resp = self.get(f'/rocks/{rock.pk}/', host=host)
+            self.assertEqual(resp.status_code, 200)
+            for text in expected:
+                with self.subTest(host=host, text=text):
+                    self.assertContains(resp, text)
+            for text in [
+                'Select a Objective', 'Select a Priority', 'Select an Blocker',
+                'Add a phase', 'Add a step',
+            ]:
+                with self.subTest(host=host, text=text):
+                    self.assertNotContains(resp, text)
 
     def test_milestone_messages_use_the_organisations_words(self):
         self.client.force_login(self.user)
