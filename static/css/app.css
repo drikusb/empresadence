@@ -38,6 +38,36 @@
     opacity: 0.7;
 }
 
+/* The top bar holds the organisation's name and its own words for each
+   module, so its width is not known in advance. On the wide bar nothing
+   breaks in the middle of an item: a long organisation, team or user name
+   is cut short with an ellipsis, and when the menu items still do not fit
+   on one row they move to a second row whole. */
+.navbar .navbar-brand {
+    flex-shrink: 0;
+    max-width: 60vw;
+}
+
+.navbar .navbar-label {
+    max-width: 14rem;
+}
+
+@media (min-width: 992px) {
+    .navbar-expand-lg .navbar-brand {
+        max-width: min(22rem, 22vw);
+    }
+
+    .navbar-expand-lg .navbar-nav {
+        flex-wrap: wrap;
+    }
+
+    /* Only on the wide bar. In the collapsed menu a long word may still
+       wrap, so it cannot push a phone screen sideways. */
+    .navbar-expand-lg .nav-link {
+        white-space: nowrap;
+    }
+}
+
 /* Rock status badges */
 .rock-on-track  { --bs-badge-color: #fff; background-color: var(--bs-success); }
 .rock-off-track { --bs-badge-color: #fff; background-color: var(--bs-danger); }
