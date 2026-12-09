@@ -87,14 +87,13 @@
                     </li>
                 </ul>
                 {# Global search #}
-                <form method="get" action="{% url 'accounts:search' %}" class="d-flex me-2 my-1 my-lg-0" role="search">
+                <form method="get" action="{% url 'accounts:search' %}" class="navbar-search d-flex me-2 my-1 my-lg-0" role="search">
                     <div class="input-group input-group-sm" style="width:220px">
                         <input type="search" name="q" id="global-search-input" aria-label="Search"
-                               class="form-control bg-dark text-white border-secondary"
+                               class="form-control"
                                placeholder="Search… (/)"
-                               value="{{ request.GET.q|default:'' }}"
-                               style="color:#fff !important;">
-                        <button type="submit" class="btn btn-outline-secondary" aria-label="Search">
+                               value="{{ request.GET.q|default:'' }}">
+                        <button type="submit" class="btn" aria-label="Search">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>

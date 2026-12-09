@@ -126,3 +126,68 @@
     /* 16px text stops iOS zooming the page when the field takes focus. */
     .table-stack-md .form-control { font-size: 1rem; min-height: 44px; }
 }
+
+/* Search box in the top bar. The bar can be dark, light or the organisation's
+   primary colour, so the box takes its colours from the bar it sits in: a
+   white field on the light and primary bars, a dark field on the dark bar.
+   Text, placeholder, border and icon each keep at least 4.5:1 against their
+   own background, and the focus ring is two-tone so one of its bands shows
+   on any bar colour. */
+.navbar-search {
+    --search-bg: #fff;
+    --search-color: #212529;
+    --search-placeholder: #6c757d;
+    --search-border: #6c757d;
+    --search-btn-color: #495057;
+    --search-btn-hover-bg: #6c757d;
+    --search-btn-hover-color: #fff;
+    --search-ring-inner: #fff;
+    --search-ring-outer: #212529;
+}
+
+.navbar-dark .navbar-search {
+    --search-border: #fff;
+    --search-btn-color: #fff;
+    --search-btn-hover-bg: #fff;
+    --search-btn-hover-color: #212529;
+    --search-ring-inner: #212529;
+    --search-ring-outer: #fff;
+}
+
+.navbar-dark.bg-dark .navbar-search {
+    --search-bg: #212529;
+    --search-color: #fff;
+    --search-placeholder: #ced4da;
+    --search-border: #adb5bd;
+}
+
+.navbar-search .form-control {
+    background-color: var(--search-bg);
+    border-color: var(--search-border);
+    color: var(--search-color);
+}
+
+.navbar-search .form-control::placeholder {
+    color: var(--search-placeholder);
+    opacity: 1;
+}
+
+.navbar-search .btn {
+    border-color: var(--search-border);
+    color: var(--search-btn-color);
+}
+
+.navbar-search .btn:hover,
+.navbar-search .btn:active {
+    background-color: var(--search-btn-hover-bg);
+    border-color: var(--search-btn-hover-bg);
+    color: var(--search-btn-hover-color);
+}
+
+.navbar-search .form-control:focus,
+.navbar-search .btn:focus-visible {
+    border-color: var(--search-border);
+    box-shadow: 0 0 0 2px var(--search-ring-inner), 0 0 0 4px var(--search-ring-outer);
+    outline: 0;
+    z-index: 5;
+}
