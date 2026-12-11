@@ -201,7 +201,7 @@ class IssueStatusView(LoginRequiredMixin, View):
         if form.is_valid():
             new_status = form.cleaned_data['status']
             resolution_notes = form.cleaned_data.get('resolution_notes', '')
-            old_status = issue.status
+            old_status_display = issue.get_status_display()
             issue.status = new_status
             if new_status == Issue.STATUS_RESOLVED and resolution_notes:
                 issue.resolution_notes = resolution_notes
@@ -212,7 +212,9 @@ class IssueStatusView(LoginRequiredMixin, View):
                 Issue.STATUS_DROPPED: IssueActivity.ACTION_DROPPED,
             }
             action = action_map.get(new_status, IssueActivity.ACTION_STATUS_CHANGED)
-            notes = resolution_notes or f'Status changed from {old_status} to {new_status}.'
+            notes = resolution_notes or (
+                f'Status changed from {old_status_display} to {issue.get_status_display()}.'
+            )
             _log(issue, request.user, action, notes=notes)
         else:
             for errors in form.errors.values():

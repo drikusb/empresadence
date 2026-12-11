@@ -4,7 +4,7 @@ from django.test import TestCase, override_settings
 from apps.accounts.models import Membership, Organization, OrganizationDomain, Team
 from apps.accounts.terminology import Terms
 from apps.issues.forms import IssueForm, IssueStatusForm
-from apps.issues.models import Issue
+from apps.issues.models import Issue, IssueActivity
 
 HOSTS = ['testserver', 'blockers.example.test', 'plain.example.test']
 BLOCKERS = 'blockers.example.test'
@@ -195,3 +195,85 @@ class IssueFormTerminologyTest(TestCase):
             ['This blocker was not marked as resolved because the notes are empty. '
              'Describe how it was resolved, then save again.'],
         )
+
+
+@override_settings(ALLOWED_HOSTS=HOSTS)
+class IssueActivityTerminologyTest(TestCase):
+    """The Activity card (#146): no code name or raw status value reaches the page."""
+
+    def setUp(self):
+        self.org = Organization.objects.create(
+            name='Harbour Lights',
+            terminology={'rock': 'Objective', 'scorecard': 'Scoreboard', 'todo': 'Chore', 'ids': 'Triage'},
+        )
+        OrganizationDomain.objects.create(organization=self.org, hostname=BLOCKERS)
+        self.team = Team.objects.create(organization=self.org, name='Harbour Team')
+        self.user = User.objects.create_user(username='harbouruser', password='pw')
+        Membership.objects.create(user=self.user, organization=self.org)
+        self.user.profile.teams.add(self.team)
+        self.issue = Issue.objects.create(
+            title='Printer on fire', originating_team=self.team, created_by=self.user,
+        )
+        self.client.force_login(self.user)
+
+    def latest_activity(self):
+        return self.issue.activity.latest('created_at')
+
+    def test_status_change_notes_show_the_organisations_words_not_raw_codes(self):
+        resp = self.client.post(
+            f'/issues/{self.issue.pk}/status/', {'status': Issue.STATUS_IN_IDS},
+            HTTP_HOST=BLOCKERS, follow=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        entry = self.latest_activity()
+        self.assertEqual(entry.notes, 'Status changed from Open to In Triage.')
+        self.assertNotIn('open', entry.notes)
+        self.assertNotIn('in_ids', entry.notes)
+        self.assertContains(resp, 'Status changed from Open to In Triage.')
+
+    def test_rock_link_and_unlink_heading_uses_the_organisations_word(self):
+        from apps.rocks.models import Rock
+
+        rock = Rock.objects.create(
+            title='Open the depot', owner=self.user, team=self.team,
+            quarter=Rock.current_quarter(), year=Rock.current_year(),
+            due_date=Rock.quarter_end_date(Rock.current_quarter(), Rock.current_year()),
+            created_by=self.user,
+        )
+        self.client.post(
+            f'/rocks/{rock.pk}/issues/link/', {'issue_id': self.issue.pk},
+            HTTP_HOST=BLOCKERS,
+        )
+        entry = self.latest_activity()
+        self.assertEqual(entry.get_action_display(), 'Objective Linked')
+        self.assertNotIn('ROCK_LINKED', entry.get_action_display())
+
+        self.client.post(
+            f'/rocks/{rock.pk}/issues/unlink/', {'issue_id': self.issue.pk},
+            HTTP_HOST=BLOCKERS,
+        )
+        entry = self.latest_activity()
+        self.assertEqual(entry.get_action_display(), 'Objective Unlinked')
+
+    def test_default_host_keeps_the_generic_words(self):
+        plain = Organization.objects.create(name='Plain Org')
+        team = Team.objects.create(organization=plain, name='Plain Team')
+        user = User.objects.create_user(username='plainuser', password='pw')
+        Membership.objects.create(user=user, organization=plain)
+        user.profile.teams.add(team)
+        issue = Issue.objects.create(title='Leak', originating_team=team, created_by=user)
+        self.client.force_login(user)
+        self.client.post(f'/issues/{issue.pk}/status/', {'status': Issue.STATUS_IN_IDS})
+        entry = issue.activity.latest('created_at')
+        self.assertEqual(entry.notes, 'Status changed from Open to In PSR.')
+
+    def test_resolution_notes_are_kept_verbatim_and_not_overwritten(self):
+        resp = self.client.post(
+            f'/issues/{self.issue.pk}/status/',
+            {'status': Issue.STATUS_RESOLVED, 'resolution_notes': 'Fixed the wiring.'},
+            HTTP_HOST=BLOCKERS,
+        )
+        self.assertEqual(resp.status_code, 302)
+        entry = self.latest_activity()
+        self.assertEqual(entry.notes, 'Fixed the wiring.')
+        self.assertEqual(entry.action, IssueActivity.ACTION_RESOLVED)

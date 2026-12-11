@@ -148,6 +148,15 @@ class IssueActivity(models.Model):
     def __str__(self):
         return f'{self.get_action_display()} on "{self.issue}" by {self.actor}'
 
+    def get_action_display(self):
+        """The Activity card's heading for ``action``, with the linked Rock actions
+        taking the organisation's own word for it instead of the code name."""
+        if self.action in (self.ACTION_ROCK_LINKED, self.ACTION_ROCK_UNLINKED):
+            rock = terms_for(self.issue.originating_team.organization).rock
+            verb = 'Linked' if self.action == self.ACTION_ROCK_LINKED else 'Unlinked'
+            return f'{rock} {verb}'
+        return dict(self.ACTION_CHOICES).get(self.action, self.action)
+
     @property
     def icon(self):
         return {
