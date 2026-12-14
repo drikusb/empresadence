@@ -5,5 +5,5 @@
 
 # Accessibility check (see "Accessibility check" in CONTRIBUTING.md). Playwright drives a headless
 # Chromium from Python; axe-playwright-python bundles the axe-core rules engine.
-playwright==1.65.2
-axe-playwright-python==0.1.8
+playwright==1.66.0
+axe-playwright-python==0.1.10
