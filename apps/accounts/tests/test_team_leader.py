@@ -3,6 +3,7 @@ from django.test import TestCase
 
 from apps.accounts.models import Membership, Organization, Team, UserProfile
 from apps.accounts.scoping import is_team_leader
+from apps.audit.models import AuditEvent
 
 
 class TeamLeaderCanManageOwnTeamTest(TestCase):
@@ -55,3 +56,28 @@ class TeamLeaderCanManageOwnTeamTest(TestCase):
         self.client.force_login(self.leader)
         resp = self.client.get(f'/teams/{self.other_team.pk}/')
         self.assertFalse(resp.context['can_manage_members'])
+
+    def test_get_is_not_allowed(self):
+        self.client.force_login(self.leader)
+        resp = self.client.get(f'/teams/{self.team.pk}/members/')
+        self.assertEqual(resp.status_code, 405)
+
+    def test_adding_and_removing_members_is_recorded_in_the_audit_log(self):
+        self.client.force_login(self.leader)
+        self.client.post(
+            f'/teams/{self.team.pk}/members/', {'users': [self.leader.pk, self.member.pk]}
+        )
+        event = AuditEvent.objects.get(action='team.members_changed')
+        self.assertEqual(event.actor, self.leader)
+        self.assertEqual(event.details['added'], ['member'])
+        self.assertEqual(event.details['removed'], [])
+
+        self.client.post(f'/teams/{self.team.pk}/members/', {'users': [self.leader.pk]})
+        event = AuditEvent.objects.filter(action='team.members_changed').latest('created_at')
+        self.assertEqual(event.details['added'], [])
+        self.assertEqual(event.details['removed'], ['member'])
+
+    def test_resubmitting_the_same_members_writes_no_audit_event(self):
+        self.client.force_login(self.leader)
+        self.client.post(f'/teams/{self.team.pk}/members/', {'users': [self.leader.pk]})
+        self.assertFalse(AuditEvent.objects.filter(action='team.members_changed').exists())

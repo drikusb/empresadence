@@ -4,4 +4,6 @@ You've been invited to join {{ brand.name }}{% if organization.name != brand.nam
 
 Set your password to get started: {{ reset_url }}
 
+This link expires in 24 hours.
+
 — {{ brand.name }}

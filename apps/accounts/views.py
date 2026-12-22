@@ -381,6 +381,7 @@ class TeamMembersUpdateView(LoginRequiredMixin, UserPassesTestMixin, FormView):
     """An org Admin, or the Leader of this specific team, may change its members."""
 
     form_class = TeamMemberForm
+    http_method_names = ['post']
 
     def test_func(self):
         return is_org_admin(self.request.user, self.get_team().organization) or is_team_leader(
@@ -398,16 +399,32 @@ class TeamMembersUpdateView(LoginRequiredMixin, UserPassesTestMixin, FormView):
         return kwargs
 
     def form_valid(self, form):
+        from apps.audit.services import record
+
         team = self.get_team()
         selected_users = set(form.cleaned_data['users'])
         org_profiles = UserProfile.objects.filter(
             user__memberships__organization=team.organization
         )
+        current_member_ids = set(
+            UserProfile.objects.filter(teams=team).values_list('user_id', flat=True)
+        )
+        added, removed = [], []
         for profile in org_profiles:
+            was_member = profile.user_id in current_member_ids
             if profile.user in selected_users:
+                if not was_member:
+                    added.append(profile.user.get_username())
                 profile.teams.add(team)
             else:
+                if was_member:
+                    removed.append(profile.user.get_username())
                 profile.teams.remove(team)
+        if added or removed:
+            record(
+                'team.members_changed', request=self.request, organization=team.organization,
+                target=team, details={'added': added, 'removed': removed},
+            )
         messages.success(self.request, 'Team members updated.')
         return redirect('accounts:team_detail', pk=team.pk)
 
@@ -533,32 +550,50 @@ class MembershipRoleUpdateView(LoginRequiredMixin, AdminRequiredMixin, View):
     def post(self, request, pk):
         from apps.audit.services import record
 
-        membership = get_org_object_or_404(request, Membership, org_lookup='organization', pk=pk)
         new_role = request.POST.get('role')
         if new_role not in dict(Membership.ROLE_CHOICES):
-            messages.error(request, 'Not a valid role.')
+            messages.error(
+                request, 'That is not a valid role. Choose Admin, Team Leader or Team Member.'
+            )
             return redirect('accounts:user_list')
 
-        name = membership.user.get_full_name() or membership.user.username
-        if membership.role == Membership.ROLE_ADMIN and new_role != Membership.ROLE_ADMIN:
-            other_admins = Membership.objects.filter(
-                organization=membership.organization, role=Membership.ROLE_ADMIN
-            ).exclude(pk=membership.pk)
-            if not other_admins.exists():
-                messages.error(
-                    request,
-                    f'{name} is the only Admin left. Make someone else Admin first.',
-                )
+        with transaction.atomic():
+            membership = get_org_object_or_404(
+                request, Membership.objects.select_for_update(),
+                org_lookup='organization', pk=pk,
+            )
+            old_role = membership.role
+            name = membership.user.get_full_name() or membership.user.username
+
+            if old_role == new_role:
                 return redirect('accounts:user_list')
 
-        old_role = membership.role
-        membership.role = new_role
-        membership.save(update_fields=['role', 'updated_at'])
-        record(
-            'membership.role_changed', request=request, organization=membership.organization,
-            target=membership, details={'old_role': old_role, 'new_role': new_role},
-        )
+            if old_role == Membership.ROLE_ADMIN:
+                # Locked together with the row above, so two concurrent demotions
+                # can't both see an "other Admin" and leave the organisation with none.
+                other_active_admins = Membership.objects.select_for_update().filter(
+                    organization=membership.organization, role=Membership.ROLE_ADMIN,
+                    user__is_active=True,
+                ).exclude(pk=membership.pk)
+                if not other_active_admins.exists():
+                    messages.error(
+                        request,
+                        f'{name} is the only Admin left, so their role cannot be changed. '
+                        'Make someone else Admin first.',
+                    )
+                    return redirect('accounts:user_list')
+
+            membership.role = new_role
+            membership.save(update_fields=['role', 'updated_at'])
+            record(
+                'membership.role_changed', request=request, organization=membership.organization,
+                target=membership, details={'old_role': old_role, 'new_role': new_role},
+            )
+
         messages.success(request, f'{name} is now {membership.get_role_display()}.')
+        if membership.user == request.user and old_role == Membership.ROLE_ADMIN:
+            # They just gave up Admin, so the Users page (Admin-only) would 403 them.
+            return redirect('home')
         return redirect('accounts:user_list')
 
 

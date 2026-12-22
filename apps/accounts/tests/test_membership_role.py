@@ -48,12 +48,30 @@ class MembershipRoleUpdateTest(TestCase):
         self.assertEqual(self.admin_membership.role, Membership.ROLE_ADMIN)
 
     def test_can_demote_an_admin_when_another_admin_remains(self):
-        # Demoting themself costs the admin their own access to this page,
-        # so the redirect target is not fetched here.
+        # Demoting themself costs the admin their own access to the Users page,
+        # so they land on home instead of a 403.
         resp = self.client.post(self._url(self.admin_membership), {'role': Membership.ROLE_MEMBER})
-        self.assertRedirects(resp, '/users/', fetch_redirect_response=False)
+        self.assertRedirects(resp, '/')
         self.admin_membership.refresh_from_db()
         self.assertEqual(self.admin_membership.role, Membership.ROLE_MEMBER)
+
+    def test_demoting_someone_else_still_redirects_to_the_users_page(self):
+        resp = self.client.post(self._url(self.other_admin_membership), {'role': Membership.ROLE_MEMBER})
+        self.assertRedirects(resp, '/users/')
+        self.other_admin_membership.refresh_from_db()
+        self.assertEqual(self.other_admin_membership.role, Membership.ROLE_MEMBER)
+
+    def test_demoting_the_only_active_admin_is_blocked_even_with_an_inactive_admin(self):
+        self.other_admin.is_active = False
+        self.other_admin.save(update_fields=['is_active'])
+        resp = self.client.post(self._url(self.admin_membership), {'role': Membership.ROLE_MEMBER})
+        self.assertRedirects(resp, '/users/')
+        self.admin_membership.refresh_from_db()
+        self.assertEqual(self.admin_membership.role, Membership.ROLE_ADMIN)
+
+    def test_setting_the_same_role_is_a_no_op(self):
+        self.client.post(self._url(self.member_membership), {'role': Membership.ROLE_MEMBER})
+        self.assertFalse(AuditEvent.objects.filter(action='membership.role_changed').exists())
 
     def test_invalid_role_is_rejected(self):
         resp = self.client.post(self._url(self.member_membership), {'role': 'wizard'})

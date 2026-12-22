@@ -22,6 +22,11 @@ def build_org(label):
     Membership.objects.create(user=user, organization=org, role=Membership.ROLE_ADMIN)
     user.profile.teams.add(team)
 
+    member = User.objects.create_user(username=f'{label.lower()}member', password='pw')
+    member_membership = Membership.objects.create(
+        user=member, organization=org, role=Membership.ROLE_MEMBER
+    )
+
     rock = Rock.objects.create(
         title=f'{label} Rock', owner=user, team=team,
         quarter=1, year=2026, due_date=date(2026, 3, 31),
@@ -49,7 +54,8 @@ def build_org(label):
     role = AccountabilityRole.objects.create(node=node, description=f'{label} duty')
 
     return {
-        'org': org, 'team': team, 'user': user, 'rock': rock, 'dependency': dependency,
+        'org': org, 'team': team, 'user': user, 'member': member,
+        'member_membership': member_membership, 'rock': rock, 'dependency': dependency,
         'milestone': milestone, 'issue': issue, 'todo': todo, 'scorecard': scorecard,
         'metric': metric, 'entry': entry, 'core_value': core_value, 'meeting': meeting,
         'node': node, 'role': role,
@@ -109,6 +115,10 @@ def pk_urls(f):
         (f'/scorecards/metric/{f["metric"].pk}/delete/', {}),
         (f'/scorecards/entry/{f["entry"].pk}/escalate/', {}),
         (f'/teams/{f["team"].pk}/members/', {'users': [f['user'].pk]}),
+        (
+            f'/users/memberships/{f["member_membership"].pk}/role/',
+            {'role': Membership.ROLE_LEADER},
+        ),
         (f'/teams/{f["team"].pk}/switch/', {}),
         (f'/meetings/{f["meeting"].pk}/start/', {}),
         (f'/meetings/{f["meeting"].pk}/edit/', {}),
