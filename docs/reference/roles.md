@@ -76,6 +76,8 @@ An organisation always keeps at least one Admin. Empresadence does not let you c
 
 A **Team Leader** has no extra abilities in a team they are not in. To let a Team Leader change who is in a team, add them to that team.
 
+A Team Leader can remove a Member or another Team Leader from their team, but not an Admin. Only an Admin can remove an Admin from a team.
+
 ## Site administration
 
 The **Admin** item in the user menu opens Django's site administration at `/admin/`. Only accounts marked as staff on the server can sign in there. Being an Admin of an organisation does not give access to it.

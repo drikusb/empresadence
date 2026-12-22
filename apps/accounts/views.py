@@ -409,10 +409,26 @@ class TeamMembersUpdateView(LoginRequiredMixin, UserPassesTestMixin, FormView):
         current_member_ids = set(
             UserProfile.objects.filter(teams=team).values_list('user_id', flat=True)
         )
-        added, removed = [], []
+        acting_as_admin = is_org_admin(self.request.user, team.organization)
+        admin_user_ids = set(
+            Membership.objects.filter(
+                organization=team.organization, role=Membership.ROLE_ADMIN
+            ).values_list('user_id', flat=True)
+        )
+
+        added, removed, blocked = [], [], []
         for profile in org_profiles:
             was_member = profile.user_id in current_member_ids
-            if profile.user in selected_users:
+            wants_member = profile.user in selected_users
+            if (
+                was_member and not wants_member and not acting_as_admin
+                and profile.user_id in admin_user_ids
+            ):
+                # A Team Leader may remove another Leader or a Member, but only
+                # an Admin may remove an Admin from a team.
+                blocked.append(profile.user.get_full_name() or profile.user.get_username())
+                continue
+            if wants_member:
                 if not was_member:
                     added.append(profile.user.get_username())
                 profile.teams.add(team)
@@ -420,10 +436,19 @@ class TeamMembersUpdateView(LoginRequiredMixin, UserPassesTestMixin, FormView):
                 if was_member:
                     removed.append(profile.user.get_username())
                 profile.teams.remove(team)
+
         if added or removed:
             record(
                 'team.members_changed', request=self.request, organization=team.organization,
                 target=team, details={'added': added, 'removed': removed},
+            )
+        if blocked:
+            messages.warning(
+                self.request,
+                f'{", ".join(blocked)} is an Admin and stays on the team — only an Admin '
+                'can remove an Admin.' if len(blocked) == 1 else
+                f'{", ".join(blocked)} are Admins and stay on the team — only an Admin '
+                'can remove an Admin.',
             )
         messages.success(self.request, 'Team members updated.')
         return redirect('accounts:team_detail', pk=team.pk)
