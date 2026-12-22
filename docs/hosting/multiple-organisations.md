@@ -66,7 +66,9 @@ Addresses with no domain record keep the normal switcher.
 
 ## Manage memberships
 
-There is no screen in the app to move a person between organisations or to change their role. A site administrator can do both in the site administration at `/admin/`, under **Memberships**.
+An Admin can change a person's role on the **Users** page. See [Invite a person and set their role](../how-to/invite-a-person.md).
+
+There is no screen in the app to move a person between organisations. A site administrator can do that in the site administration at `/admin/`, under **Memberships**.
 
 ## Move an organisation between servers
 

@@ -38,7 +38,9 @@ Your organisation may have renamed some words. This page uses the default names.
 
    ![The Invite a user form with a first name, last name, username, email address and the Team Member role.](../_static/screenshots/invite-form.png)
 
-7. Select **Invite**.
+7. Under **Add to teams**, tick the teams the person works in. This part is optional. You only see it when your organisation has a team.
+
+8. Select **Invite**.
 
    You see the **Users** page again. A green message confirms the person was added, and they are in the list.
 
@@ -57,7 +59,9 @@ To send the email again, select **Resend** next to the invitation. To cancel it,
 
 ## Add the person to a team
 
-A new person is not in any team. Until they are, they see no Priorities, Actions or Blockers.
+A new person is only in the teams you ticked under **Add to teams**. Until they are in a team, they see no Priorities, Actions or Blockers.
+
+A Team Leader can also do these steps, for a team they are in.
 
 1. Select your name at the top right of the page, then **Teams**. The address is `/teams/`.
 
@@ -77,11 +81,20 @@ To remove someone from a team, untick their username and select **Save members**
 
 ## What happens next
 
-- The person gets an email with a link to set their password. The link stops working after a few days.
+- The person gets an email with a link to set their password. The link stops working after 24 hours.
 - If the email does not arrive, or the link has run out, ask them to open the sign-in page and select **Forgot password?**.
 - If email is not set up on your Empresadence, no email is sent. Ask the person to use **Forgot password?** once it is, or ask the person who hosts your Empresadence to set a password for them.
 
 ## Change what a person can do later
 
-The **Users** page shows each person's role but has no button to change it.
-A person with access to the site administration at `/admin/` can change it there, under **Memberships**. See [Roles and what each can do](../reference/roles.md).
+1. Select your name at the top right of the page, then **Users**.
+
+2. Find the person. In the **Role** column, choose **Admin**, **Team Leader** or **Team Member**.
+
+3. Select **Save** on the same row.
+
+   A green message names the person and their new role.
+
+The change takes effect the next time the person opens a page. See [Roles and what each can do](../reference/roles.md).
+
+An organisation always keeps at least one Admin. If the person is the only Admin, a red message says so and their role stays as it was. Make someone else an Admin first.
