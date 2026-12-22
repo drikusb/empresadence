@@ -5,7 +5,7 @@ from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase, override_settings
 
 from apps.accounts.models import Membership, Organization, OrganizationDomain, Team
-from apps.accounts.terminology import Terms, get_terms
+from apps.accounts.terminology import Terms, get_terms, terms_for
 from apps.issues.models import IssueActivity
 from apps.meetings.forms import CascadingMessagesForm, HeadlineForm, MeetingRatingForm
 from apps.meetings.models import Headline, Meeting, MeetingNote, MeetingRating
@@ -255,8 +255,10 @@ class MeetingTerminologyTest(TestCase):
         )
         self.assertContains(resp, 'Update escalated to Blockers.')
         activity = IssueActivity.objects.get()
-        self.assertIn('Escalated from Weekly Meeting update on', activity.notes)
-        self.assertNotIn('Level 10', activity.notes)
+        self.assertEqual(activity.data['kind'], IssueActivity.KIND_FROM_HEADLINE)
+        sentence = activity.describe(terms_for(self.meeting.team.organization))
+        self.assertIn('Escalated from Weekly Meeting update on', sentence)
+        self.assertNotIn('Level 10', sentence)
 
     def test_segue_message_uses_the_organisations_word(self):
         self.meeting.start()

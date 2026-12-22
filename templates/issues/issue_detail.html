@@ -154,10 +154,10 @@
                         <div class="flex-grow-1">
                             <div class="small">
                                 <strong>{{ entry.actor.get_full_name|default:entry.actor.username|default:"System" }}</strong>
-                                — {{ entry.get_action_display }}
+                                — {{ entry.heading_text }}
                             </div>
-                            {% if entry.notes %}
-                            <div class="text-muted small">{{ entry.notes }}</div>
+                            {% if entry.description %}
+                            <div class="text-muted small">{{ entry.description }}</div>
                             {% endif %}
                             <div class="text-muted" style="font-size:.7rem">{{ entry.created_at|date:"N j, Y g:i A" }}</div>
                         </div>
@@ -269,7 +269,7 @@
                 <form method="post" action="{% url 'issues:status' issue.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="status" value="dropped">
-                    <input type="hidden" name="resolution_notes" value="Issue dropped.">
+                    <input type="hidden" name="resolution_notes" value="">
                     <button type="submit" class="btn btn-outline-secondary w-100 btn-sm">
                         <i class="bi bi-x-circle me-1"></i>Drop {{ terms.issue }}
                     </button>

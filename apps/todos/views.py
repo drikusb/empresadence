@@ -189,7 +189,7 @@ class ToDoEscalateView(LoginRequiredMixin, View):
             issue=issue,
             actor=request.user,
             action=IssueActivity.ACTION_CREATED,
-            notes=f'Created by escalating overdue To-Do "{todo.title}".',
+            data={'kind': IssueActivity.KIND_FROM_TODO, 'title': todo.title},
         )
         # Link the todo to the new issue
         todo.linked_issue = issue

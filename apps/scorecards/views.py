@@ -450,7 +450,7 @@ class MetricEscalateView(LoginRequiredMixin, View):
             issue=issue,
             actor=request.user,
             action=IssueActivity.ACTION_CREATED,
-            notes=f'Created from off-track Scorecard metric "{metric.name}".',
+            data={'kind': IssueActivity.KIND_FROM_METRIC, 'name': metric.name},
         )
         terms = get_terms(request)
         messages.success(request, f'{terms.issue} created for off-track metric "{metric.name}".')

@@ -39,7 +39,7 @@ TRADEMARKED_TERMS = [
 SYMBOL_PATTERN = re.compile('[®™]')
 
 ASSIGNMENT_PATTERN = re.compile(
-    r"(?:help_text|verbose_name(?:_plural)?|label)\s*=\s*f?(['\"])((?:(?!\1).)*)\1"
+    r"(?:help_text|verbose_name(?:_plural)?|label|notes)\s*=\s*f?(['\"])((?:(?!\1).)*)\1"
 )
 CHOICES_TUPLE_PATTERN = re.compile(
     r"\(\s*[A-Z_][A-Z0-9_]*\s*,\s*f?(['\"])((?:(?!\1).)*)\1\s*\)"
