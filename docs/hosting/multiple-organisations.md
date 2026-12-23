@@ -33,8 +33,8 @@ Use the [`create_organization` command](#create-organization). It creates the or
 
 ```bash
 docker compose -f docker-compose.prod.yml exec -T web python manage.py create_organization \
-  --name "Acme Ltd" --domain acme.example.com \
-  --admin-username acme-admin --admin-email admin@acme.example.com
+  --name "Harbour Lights" --domain harbour-lights.example.com \
+  --admin-username ada --admin-email ada.marsh@example.com
 ```
 
 Leave `--admin-password` out. A random password is then generated and printed once.
@@ -42,7 +42,7 @@ Leave `--admin-password` out. A random password is then generated and printed on
 (organisation-domains)=
 ## Give an organisation its own address
 
-An organisation can own one or more hostnames, such as `acme.example.com`.
+An organisation can own one or more hostnames, such as `harbour-lights.example.com`.
 
 1. Point the hostname at your server in DNS.
 

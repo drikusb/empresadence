@@ -10,7 +10,7 @@ Empresadence is an open source, self-hosted web app for running a team's operati
 
 | Path | What it holds |
 |---|---|
-| `apps/` | One Django app for each module. See the table in `CONTRIBUTING.md` |
+| `apps/` | One Django app for each module. See `docs/developers/how-the-app-fits-together.md#the-apps-and-what-each-owns` |
 | `apps/accounts/terminology.py` | The default vocabulary. Each organisation can rename it |
 | `apps/accounts/scoping.py` | Helpers that keep every request inside the active organisation and team |
 | `config/settings/` | `base.py`, `development.py`, `production.py` |
@@ -44,7 +44,7 @@ docker compose exec web python manage.py test apps
 docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
-CI also needs model-layer coverage of at least 60%. Add tests with new features.
+CI fails if total test coverage is under 60%. Add tests with new features. See `docs/developers/testing.md`.
 
 ## Build and lint the docs
 
@@ -75,10 +75,12 @@ These come from `CONTRIBUTING.md`. Read it before you change code.
 - Comments say why, not what. No print statements.
 - Commit migrations with the model changes that need them.
 - Every record reachable by primary key must be limited to the active organisation. Use `OrgScopedMixin` or `get_org_object_or_404()` from `apps/accounts/scoping.py`, and add the new address to `apps/accounts/tests/test_isolation.py`.
-- Forms take a `team=` argument so their choices are limited to the active team. Do not make `team` a form field.
+- Forms take the active team as a `team=` argument from the view, so their choices are limited to it. Where a record always goes to the active team, `team` is not a form field. Where people choose which of their teams a record goes to, use `TeamPickerMixin` from `apps/accounts/scoping.py`.
 - Branch from `main` as `feature/<name>`, `fix/<name>` or `chore/<name>`. Keep each pull request to one feature or fix.
 - Commit messages use the imperative mood, with a subject line under 72 characters.
 
 ## When you change behaviour
 
 Update the docs in the same pull request. Check every statement in the docs against the code or the running app. If a change alters the interface, regenerate the screenshots.
+
+Every example in the docs, and every screenshot, uses the Harbour Lights demo data from `docs/_tools/seed_demo.py`. Do not make up other companies, people or placeholder names. See "Examples and sample data" in `docs/contributing/style-guide.md`.
