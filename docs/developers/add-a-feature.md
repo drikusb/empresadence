@@ -31,6 +31,8 @@ The commands below run in the development stack, from the top of the repository.
    docker compose exec web python manage.py startapp notices apps/notices
    ```
 
+   On a Linux host, files made inside the container belong to root. To make them yours, run the command as your own user with `docker compose exec --user "$(id -u):$(id -g)" web python manage.py startapp notices apps/notices`. This form is given as a pointer and has not been tested for this guide.
+
 2. Open `apps/notices/apps.py` and set the full name of the package.
 
    ```python
@@ -74,7 +76,9 @@ class Notice(models.Model):
     """One line of news a team leaves for its members, shown until it expires."""
 
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='notices')
-    author = models.ForeignKey(User, on_delete=models.PROTECT, related_name='notices')
+    author = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name='notices',
+    )
     text = models.CharField(max_length=280)
     expires_on = models.DateField(default=_default_expiry)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -91,6 +95,8 @@ class Notice(models.Model):
 ```
 
 The default is a function at module level, not a `lambda`, because a migration must be able to import it.
+
+The author is set to `None` if their account is deleted, so the notice stays. `Headline.author` in `apps/meetings/models.py` works the same way.
 
 ## 3. Make and run the migration
 
@@ -112,7 +118,7 @@ Commit the migration with the model. [Migrations for contributors](migrations.md
 
 ## 4. Write the form
 
-A form takes the team as a `team=` argument from the view. It does not show `team` as a field. This is the rule in `CONTRIBUTING.md`.
+A form takes the active team as a `team=` argument from the view. A notice always goes to the active team, so `team` is not a field on the form. This is the rule in `CONTRIBUTING.md`.
 
 ```python
 # apps/notices/forms.py
@@ -156,7 +162,7 @@ class NoticeForm(forms.ModelForm):
         return cleaned
 ```
 
-If people should choose which of their teams a record goes to, as they do for Priorities, Actions and Blockers, use `TeamPickerMixin` from `apps/accounts/scoping.py`. `ToDoForm` in `apps/todos/forms.py` shows how.
+Where people choose which of their teams a record goes to, as they do for Priorities, Actions and Blockers, use `TeamPickerMixin` from `apps/accounts/scoping.py`. `ToDoForm` in `apps/todos/forms.py` shows how.
 
 (error-messages)=
 ### Write error messages people can act on
@@ -257,7 +263,7 @@ In a plain `View` that loads one record, use `get_org_object_or_404(request, Not
    ]
    ```
 
-2. Mount it in `config/urls.py`, after the `notifications/` line.
+2. Mount it in `config/urls.py`, after the `notifications/` line. Each feature app has its own prefix there. `apps.accounts` and `apps.audit` are mounted at the root, so their addresses, such as `/teams/` and `/org/audit/`, have no prefix.
 
    ```python
        path('notices/', include('apps.notices.urls', namespace='notices')),
@@ -279,10 +285,8 @@ Use the organisation's words for anything in the vocabulary. Write `{{ terms.iss
     <h1 class="h3 mb-0">Notices for {{ active_team.name }}</h1>
     <a href="{% url 'notices:create' %}" class="btn btn-primary">New notice</a>
 </div>
-<p class="text-muted">
-    A notice is news for the team. For a problem the team must solve, use
-    <a href="{% url 'issues:create' %}">New {{ terms.issue }}</a>.
-</p>
+<p class="text-muted">A notice is news for the team.</p>
+<p class="text-muted">For a problem the team must solve, use <a href="{% url 'issues:create' %}">New {{ terms.issue }}</a>.</p>
 
 {% for notice in notices %}
 <div class="card border-0 shadow-sm mb-2">
@@ -290,7 +294,7 @@ Use the organisation's words for anything in the vocabulary. Write `{{ terms.iss
         <div>
             <p class="mb-1">{{ notice.text }}</p>
             <p class="small text-muted mb-0">
-                {{ notice.author.get_full_name|default:notice.author.username }},
+                {{ notice.author.get_full_name|default:notice.author.username|default:"A former member" }},
                 shown until {{ notice.expires_on|date:"j F Y" }}
             </p>
         </div>
@@ -401,8 +405,12 @@ PORTABLE_APPS = (
            self.org.terminology = {'issue': 'Obstacle', 'issues': 'Obstacles'}
            self.org.save()
            response = self.client.get('/notices/')
-           self.assertContains(response, 'New Obstacle')
-           self.assertNotContains(response, 'New Blocker')
+           self.assertContains(
+               response,
+               'For a problem the team must solve, use '
+               '<a href="/issues/new/">New Obstacle</a>.',
+           )
+           self.assertNotContains(response, 'Blocker')
 
        def test_create_saves_to_the_active_team(self):
            response = self.client.post('/notices/new/', {
@@ -423,9 +431,11 @@ PORTABLE_APPS = (
            self.assertFalse(Notice.objects.exists())
    ```
 
+   The terminology test looks for a sentence that only the notice page has. The navigation bar also has a **New Obstacle** link, so a check for those two words alone would pass even if the notice page typed the default word.
+
 2. Add the delete address to the organisation isolation tests. [Testing](testing.md#isolation-tests) shows the two changes to `apps/accounts/tests/test_isolation.py`.
 
-3. Run the tests for the new app, then the whole suite.
+3. Run the tests for the new app, then the whole suite. Run the whole suite even if you only changed `test_isolation.py`: other tests, such as `test_tenancy.py`, use `build_org()` and `pk_urls()` too.
 
    ```bash
    docker compose exec web python manage.py test apps.notices

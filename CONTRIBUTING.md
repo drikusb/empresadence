@@ -19,7 +19,7 @@ Thanks for your interest in contributing! Empresadence is an open-source, self-h
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) + Docker Compose v2
-- Python 3.11+ (only needed if running outside Docker)
+- Python 3.12+ (only needed if running outside Docker; Django 6.1 needs 3.12 or later)
 - Git
 
 ---
@@ -40,11 +40,13 @@ docker compose up --build
 
 The app will be available at **http://localhost:8000**.
 
-On first run the entrypoint automatically runs `migrate` and `collectstatic`. A superuser is **not** created automatically — use the Django admin:
+On every start the entrypoint runs `migrate` and `collectstatic`. It also creates a site administrator from `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`, if that account does not exist yet. With the example settings, sign in as `admin` with the password `adminpass`. To create another one by hand:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
+
+See [Install for development](docs/hosting/install-for-development.md) for the full steps, including the Harbour Lights demo data.
 
 ---
 
@@ -62,7 +64,7 @@ docker compose exec web coverage run manage.py test apps
 docker compose exec web coverage report
 ```
 
-The CI enforces **60% minimum coverage** on the model layer. New features should include model tests.
+CI fails if total test coverage is under 60%. New features should include tests. See [Testing](docs/developers/testing.md).
 
 ### Accessibility check
 
@@ -143,6 +145,7 @@ Common prefixes:
 ```
 apps/
   accounts/       # Organisations, memberships, teams, user profiles
+  audit/          # Audit log
   rocks/          # Quarterly priorities (Rocks), milestones
   issues/         # Blockers with PSR workflow and delegation
   todos/          # Weekly Actions (To-Dos)
@@ -150,6 +153,7 @@ apps/
   vision/         # Vision and Delivery Board (8 sections)
   accountability/ # Org Chart (org tree)
   meetings/       # Weekly Meeting runner
+  notifications/  # Daily emails and email preferences
 
 config/
   settings/
@@ -162,7 +166,7 @@ static/           # CSS and JS
 nginx/            # Nginx config for production
 ```
 
-Each module lives in its own Django app. Views are class-based. Forms receive a `team=` kwarg so querysets are always scoped to the active team — do not pass `team` as a form field.
+Each module lives in its own Django app. Views are class-based. Forms receive the active team as a `team=` argument from the view, so their choices are limited to it. Where a record always goes to the active team, `team` is not a form field. Where people choose which of their teams a record goes to, use `TeamPickerMixin` from `apps/accounts/scoping.py`.
 
 Every record reachable by primary key must be limited to the active organisation. Use `OrgScopedMixin` on generic detail, update and delete views and `get_org_object_or_404()` in plain `View` classes (both in `apps/accounts/scoping.py`), and add the new URL to `apps/accounts/tests/test_isolation.py`.
 

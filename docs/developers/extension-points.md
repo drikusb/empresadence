@@ -50,9 +50,9 @@ Each entry is an object with these keys:
 | `icon` | No | A Bootstrap Icons class, such as `bi-water` |
 | `admin_only` | No | `true` to show the link to Admins of the active organisation only |
 
-For example, if Harbour Lights ran an extra app with a tide table page at `/tides/`, and an Admin-only report:
+For example, if Harbour Lights ran an extra app with a tide table page at `/tides/`, and an Admin-only report. In `.env`:
 
-```bash
+```ini
 EXTRA_USER_MENU_LINKS=[{"label": "Tide tables", "url": "/tides/", "icon": "bi-water"}, {"label": "Berth report", "url": "/tides/berth-report/", "admin_only": true}]
 ```
 
@@ -84,7 +84,11 @@ Each organisation can change these for itself, with no change to the code or the
 | The Weekly Meeting agenda | `MeetingSegmentDefinition` rows | Django admin. `segments_for()` in `apps/meetings/segments.py` uses them in place of the default |
 | The Vision and Delivery Board layout | `VisionPage`, `VisionSectionGroup` and `VisionSectionDefinition` rows | Django admin. `structure_for()` in `apps/vision/structure.py` uses them in place of the default |
 
-Each of these keeps the default in code and stores only what an organisation changes. So an organisation that changes nothing has no rows, and a new default in a later version reaches it with no data migration.
+These work in different ways:
+
+- The vocabulary stores only the words an organisation changes. Every other word comes from the defaults in code, so a new default word in a later version reaches it.
+- The Weekly Meeting agenda and the Vision and Delivery Board layout use the default in code until the organisation adds its first row. After that, the organisation has only its own rows, and later changes to the default do not reach it.
+- The name, logo and colours are fields on `Organization`. A web address is one `OrganizationDomain` row.
 
 ## Not available
 

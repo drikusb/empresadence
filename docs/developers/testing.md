@@ -37,7 +37,7 @@ The missing-migration check prints `No changes detected` when every model change
 
 ## Write a test with the demo data
 
-Build only the Harbour Lights records a test needs, with the same names as `docs/_tools/seed_demo.py`. A reader can then match a test to the demo data they see in the browser.
+New tests build only the Harbour Lights records they need, with the same names as `docs/_tools/seed_demo.py`. A reader can then match a test to the demo data they see in the browser. Existing tests were written before this rule and use other made-up names. Leave them as they are unless you are changing them anyway.
 
 ```python
 from django.contrib.auth.models import User
@@ -114,19 +114,23 @@ When you add a page that reaches a record by primary key, add it here in the sam
    }
    ```
 
-2. In `pk_urls`, add the address to `gets`, or to `posts` with the data the form expects.
+2. In `pk_urls`, add the address to `gets`, and to `posts` with the data the form expects. The delete page answers both: GET shows the confirmation and POST deletes.
 
    ```python
    gets = [
        # the existing addresses, then:
        f'/notices/{f["notice"].pk}/delete/',
    ]
+   posts = [
+       # the existing addresses, then:
+       (f'/notices/{f["notice"].pk}/delete/', {}),
+   ]
    ```
 
-3. Run the isolation and tenancy tests.
+3. Run the whole suite. `build_org()` and `pk_urls()` are used by other tests too, such as `test_tenancy.py`, so a change here can affect them.
 
    ```bash
-   docker compose exec web python manage.py test apps.accounts.tests.test_isolation apps.accounts.tests.test_tenancy
+   docker compose exec web python manage.py test apps
    ```
 
 (accessibility-check)=
@@ -154,7 +158,7 @@ To check only some pages while you fix them, list their names in `A11Y_PAGES`:
 A11Y_PAGES=actions-list,action-form python manage.py test accessibility
 ```
 
-The check creates its own small organisation in `accessibility/seed.py` and signs in as the Admin there.
+The check creates its own small organisation in `accessibility/seed.py` and signs in as the Admin there. Its people and records differ from the `seed_demo.py` cast: the Admin there is `morgan`, not `ada`.
 
 ### Add a page to the check
 

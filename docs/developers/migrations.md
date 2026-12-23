@@ -44,25 +44,28 @@ The `notices` app is the worked example from [Add a feature, start to finish](ad
 ## Rules for migrations
 
 - **Do not change a migration that is on `main`.** Servers have already run it. Write a new migration.
-- **Keep one change in each migration**, so it is clear what each one does.
-- **If `main` gains a migration in the same app after you branch**, Django reports a conflict. Delete your migration, update your branch from `main`, and run `makemigrations` again.
+- **Keep one logical change in each migration**, so it is clear what each one does.
+- **If `main` gains a migration in the same app after you branch**, Django reports a conflict. Reverse your migration in your local database first, for example with `docker compose exec web python manage.py migrate notices 0001`. Then delete it, update your branch from `main`, and run `makemigrations` again.
 - **Do not import the app's models or constants in a migration.** Use the historical models from `apps.get_model()`. If you need a value from the code, copy it into the migration, so the migration keeps working when that code changes. `apps/meetings/migrations/0003_configurable_meeting_agenda.py` does this with `LEGACY_AGENDA`.
 
 ## Write a data migration
 
-A data migration changes the records, not only the tables. It uses `RunPython`.
+A data migration changes the records, not only the tables. It uses `RunPython`. `makemigrations` does not write that part for you.
 
 This example adds a `posted_on` date to the team notice and fills it in for the notices that exist.
 
+1. Add the field to the model and run `makemigrations`, as in [Make a migration](#make-a-migration). You get `0002_notice_posted_on.py` with one `AddField` operation.
+
+2. Open that file and add the function and the `RunPython` operation by hand. The finished file looks like this:
+
 ```python
 from django.db import migrations, models
+from django.db.models.functions import TruncDate
 
 
 def fill_posted_on(apps, schema_editor):
     Notice = apps.get_model('notices', 'Notice')
-    for notice in Notice.objects.filter(posted_on=None).only('pk', 'created_at'):
-        notice.posted_on = notice.created_at.date()
-        notice.save(update_fields=['posted_on'])
+    Notice.objects.filter(posted_on=None).update(posted_on=TruncDate('created_at'))
 
 
 class Migration(migrations.Migration):
@@ -80,6 +83,8 @@ class Migration(migrations.Migration):
         migrations.RunPython(fill_posted_on, migrations.RunPython.noop),
     ]
 ```
+
+`update()` fills every notice in one query, so the migration stays quick on a large database.
 
 The second argument to `RunPython` runs when the migration is reversed:
 
@@ -133,3 +138,7 @@ When a pull request adds a migration, say in the description:
 When the `web` container starts, `entrypoint.sh` runs `python manage.py migrate --noinput`. So a server runs your migration the first time it starts on the new version. Nobody runs it by hand.
 
 If a migration fails, the container stops and the error is in its log. [Upgrade](../hosting/upgrade.md) tells the person who runs the server to back up first, and how to read that log. Your note in the pull request is what they read before they upgrade.
+
+## What happens next
+
+Open your pull request with the model change and the migration together, and the note above in its description. When it is merged, each server applies the migration the next time it starts on the new version.

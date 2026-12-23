@@ -97,7 +97,7 @@ Every example uses the invented Harbour Lights demo data from `docs/_tools/seed_
 - Use its organisation (`Harbour Lights`, slug `harbour-lights`), its teams (`Leadership` and `Operations`) and its people (`ada`, `priyanka`, `tom`, `bo` and `christopher`).
 - Use its records, such as the Priority "Cut fuel dock waiting time to ten minutes" or the Blocker "Crane is out of service until the inspector visits".
 - Do not make up another company, person or placeholder name.
-- If an example needs something the demo data does not have, add it to `seed_demo.py` first.
+- If an example needs a record the demo data does not have, make it up inside Harbour Lights, with its people and teams. If a screenshot needs that record, add it to `seed_demo.py`.
 
 ## Front matter
 
