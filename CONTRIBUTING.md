@@ -91,6 +91,7 @@ CI runs this as the **Accessibility check** job and attaches the full report to 
 - **No comments** that explain *what* the code does — only *why* if the reason is non-obvious.
 - **No print statements** — use Django's logging if you need debug output.
 - **Migrations**: always commit migrations alongside model changes. CI will fail if migrations are missing.
+- **Docs examples**: every example and screenshot in `docs/` uses the Harbour Lights demo data from `docs/_tools/seed_demo.py`. See the style guide in `docs/contributing/style-guide.md`.
 
 ---
 

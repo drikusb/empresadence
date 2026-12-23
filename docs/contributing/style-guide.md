@@ -89,6 +89,16 @@ Every how-to guide has the same shape:
 - **Check every statement about behaviour** against the running app or the code. If you are not sure, leave it out.
 - **Use tables for reference data**, such as roles, settings and options.
 
+(examples-rule)=
+## Examples and sample data
+
+Every example uses the invented Harbour Lights demo data from `docs/_tools/seed_demo.py`. That covers code, shell commands, tests, sample values and screenshots.
+
+- Use its organisation (`Harbour Lights`, slug `harbour-lights`), its teams (`Leadership` and `Operations`) and its people (`ada`, `priyanka`, `tom`, `bo` and `christopher`).
+- Use its records, such as the Priority "Cut fuel dock waiting time to ten minutes" or the Blocker "Crane is out of service until the inspector visits".
+- Do not make up another company, person or placeholder name.
+- If an example needs something the demo data does not have, add it to `seed_demo.py` first.
+
 ## Front matter
 
 Every page starts with a one-line description:

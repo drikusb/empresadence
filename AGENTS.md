@@ -82,3 +82,5 @@ These come from `CONTRIBUTING.md`. Read it before you change code.
 ## When you change behaviour
 
 Update the docs in the same pull request. Check every statement in the docs against the code or the running app. If a change alters the interface, regenerate the screenshots.
+
+Every example in the docs, and every screenshot, uses the Harbour Lights demo data from `docs/_tools/seed_demo.py`. Do not make up other companies, people or placeholder names. See "Examples and sample data" in `docs/contributing/style-guide.md`.

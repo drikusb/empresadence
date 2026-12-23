@@ -7,6 +7,7 @@ description: Where a new documentation page goes, what it must contain, and how 
 ## Before you start
 
 - Read the [style guide](style-guide.md).
+- Write every example with the Harbour Lights demo data. See [Examples and sample data](#examples-rule).
 - You need Docker to build and check the docs. Nothing else is installed on your computer.
 
 ## Choose the right section
