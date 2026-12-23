@@ -6,9 +6,9 @@ from apps.accounts.forms import TerminologyForm
 from apps.accounts.models import Membership, Organization, OrganizationDomain
 from apps.accounts.terminology import DEFAULTS, PLURAL_KEYS, TERMS, Terms, terms_for
 
-HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HOSTS = ['testserver', 'harbour.example.test', 'saltmarsh.example.test']
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 PRIORITIES = {'rock': 'Priority', 'rocks': 'Priorities'}
 
@@ -131,8 +131,8 @@ class TermTagTest(TestCase):
 @override_settings(ALLOWED_HOSTS=HOSTS)
 class TerminologyContextTest(TestCase):
     def setUp(self):
-        self.mercury = Organization.objects.create(name='Mercury Org', terminology=BOULDERS)
-        OrganizationDomain.objects.create(organization=self.mercury, hostname=MERCURY)
+        self.harbour = Organization.objects.create(name='Harbour Lights', terminology=BOULDERS)
+        OrganizationDomain.objects.create(organization=self.harbour, hostname=HARBOUR)
 
     def test_anonymous_request_on_the_main_host_gets_the_defaults(self):
         resp = self.client.get('/accounts/login/', HTTP_HOST='testserver')
@@ -141,13 +141,13 @@ class TerminologyContextTest(TestCase):
         self.assertEqual(resp.context['terms'].rocks, 'Priorities')
 
     def test_anonymous_request_on_the_org_host_gets_its_terms(self):
-        resp = self.client.get('/accounts/login/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/accounts/login/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context['terms'].rocks, 'Boulders')
 
     def test_logged_in_user_gets_the_active_org_terms(self):
-        user = User.objects.create_user(username='mercuryadmin', password='pw')
-        Membership.objects.create(user=user, organization=self.mercury, role=Membership.ROLE_ADMIN)
+        user = User.objects.create_user(username='harbouradmin', password='pw')
+        Membership.objects.create(user=user, organization=self.harbour, role=Membership.ROLE_ADMIN)
         self.client.force_login(user)
         resp = self.client.get('/', HTTP_HOST='testserver')
         self.assertEqual(resp.context['terms'].rock, 'Boulder')
@@ -270,31 +270,31 @@ class OrgTerminologyViewTest(TestCase):
 @override_settings(ALLOWED_HOSTS=HOSTS)
 class NavigationTerminologyTest(TestCase):
     def setUp(self):
-        self.mercury = Organization.objects.create(name='Mercury Org', terminology=BOULDERS)
-        self.silavapi = Organization.objects.create(name='Silavapi Org')
-        OrganizationDomain.objects.create(organization=self.mercury, hostname=MERCURY)
-        OrganizationDomain.objects.create(organization=self.silavapi, hostname=SILAVAPI)
+        self.harbour = Organization.objects.create(name='Harbour Lights', terminology=BOULDERS)
+        self.saltmarsh = Organization.objects.create(name='Saltmarsh Sailing')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname=HARBOUR)
+        OrganizationDomain.objects.create(organization=self.saltmarsh, hostname=SALTMARSH)
         self.user = User.objects.create_user(username='bothuser', password='pw')
-        Membership.objects.create(user=self.user, organization=self.mercury)
-        Membership.objects.create(user=self.user, organization=self.silavapi)
+        Membership.objects.create(user=self.user, organization=self.harbour)
+        Membership.objects.create(user=self.user, organization=self.saltmarsh)
 
     def test_each_host_shows_its_own_words_in_the_navigation(self):
         self.client.force_login(self.user)
 
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Quarterly Boulders')
         self.assertContains(resp, 'New Boulder')
         self.assertNotContains(resp, 'Quarterly Priorities')
         self.assertNotContains(resp, 'New Priority')
 
-        resp = self.client.get('/', HTTP_HOST=SILAVAPI)
+        resp = self.client.get('/', HTTP_HOST=SALTMARSH)
         self.assertContains(resp, 'Quarterly Priorities')
         self.assertContains(resp, 'New Priority')
         self.assertNotContains(resp, 'Boulder')
 
     def test_default_labels_are_the_generic_words(self):
         self.client.force_login(self.user)
-        resp = self.client.get('/', HTTP_HOST=SILAVAPI)
+        resp = self.client.get('/', HTTP_HOST=SALTMARSH)
         for label in [
             'Weekly Meetings', 'Weekly Meeting', 'Blockers List', 'New Blocker', 'My Actions',
             'Team Actions', 'New Action', 'Metrics Boards', 'Vision and Delivery Board', 'Org Chart',

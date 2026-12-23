@@ -13,9 +13,9 @@ from apps.meetings.segments import resolve_agenda, segments_for
 from apps.meetings.views import _build_runner_context
 from apps.todos.models import ToDo
 
-HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HOSTS = ['testserver', 'harbour.example.test', 'saltmarsh.example.test']
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 RENAMED = {
     'meeting': 'Weekly Meeting', 'meetings': 'Weekly Meetings',
@@ -86,18 +86,18 @@ class MeetingTerminologyTest(TestCase):
     """Meeting pages on an organisation's host use that organisation's words."""
 
     def setUp(self):
-        self.mercury = Organization.objects.create(name='Mercury Org', terminology=RENAMED)
-        OrganizationDomain.objects.create(organization=self.mercury, hostname=MERCURY)
-        self.silavapi = Organization.objects.create(name='Silavapi Org')
-        OrganizationDomain.objects.create(organization=self.silavapi, hostname=SILAVAPI)
+        self.harbour = Organization.objects.create(name='Harbour Lights', terminology=RENAMED)
+        OrganizationDomain.objects.create(organization=self.harbour, hostname=HARBOUR)
+        self.saltmarsh = Organization.objects.create(name='Saltmarsh Sailing')
+        OrganizationDomain.objects.create(organization=self.saltmarsh, hostname=SALTMARSH)
         self.user = User.objects.create_user(username='meetinguser', password='pw')
-        self.mercury_team = Team.objects.create(organization=self.mercury, name='Mercury Team')
-        self.silavapi_team = Team.objects.create(organization=self.silavapi, name='Silavapi Team')
-        for org, team in ((self.mercury, self.mercury_team), (self.silavapi, self.silavapi_team)):
+        self.harbour_team = Team.objects.create(organization=self.harbour, name='Harbour Lights Team')
+        self.saltmarsh_team = Team.objects.create(organization=self.saltmarsh, name='Saltmarsh Team')
+        for org, team in ((self.harbour, self.harbour_team), (self.saltmarsh, self.saltmarsh_team)):
             Membership.objects.create(user=self.user, organization=org)
             self.user.profile.teams.add(team)
         self.meeting = Meeting.objects.create(
-            team=self.mercury_team, scheduled_date=date(2026, 1, 5), created_by=self.user,
+            team=self.harbour_team, scheduled_date=date(2026, 1, 5), created_by=self.user,
         )
         self.client.force_login(self.user)
 
@@ -107,14 +107,14 @@ class MeetingTerminologyTest(TestCase):
         meeting.save(update_fields=['current_segment'])
 
     def test_list_uses_the_organisations_meeting_name(self):
-        resp = self.client.get('/meetings/', HTTP_HOST=MERCURY)
-        self.assertContains(resp, '<title>Weekly Meetings — Mercury Org</title>', html=True)
+        resp = self.client.get('/meetings/', HTTP_HOST=HARBOUR)
+        self.assertContains(resp, '<title>Weekly Meetings — Harbour Lights</title>', html=True)
         self.assertContains(resp, 'Weekly Meetings</h1>')
         self.assertNotContains(resp, 'Level 10')
 
     def test_empty_list_names_the_first_meeting_in_the_organisations_word(self):
         self.meeting.delete()
-        resp = self.client.get('/meetings/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/meetings/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Schedule your first Weekly Meeting to get started.')
         self.assertContains(resp, 'No weekly meetings yet')
         self.assertContains(resp, 'bi-plus-lg me-1"></i>Schedule Weekly Meeting')
@@ -122,37 +122,37 @@ class MeetingTerminologyTest(TestCase):
         self.assertNotContains(resp, 'Schedule Meeting')
 
     def test_list_schedule_button_uses_the_organisations_word(self):
-        resp = self.client.get('/meetings/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/meetings/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'bi-plus-lg me-1"></i>Schedule Weekly Meeting')
         self.assertNotContains(resp, 'Schedule Meeting')
 
     def test_list_shows_the_renamed_current_segment(self):
         self.start_at_segment(self.meeting, 2)
-        resp = self.client.get('/meetings/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/meetings/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Objective Review')
         self.assertNotContains(resp, 'Rock Review')
 
     def test_problem_solving_segment_puts_no_article_before_the_action_word(self):
         self.start_at_segment(self.meeting, 5)
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'create the Action and move on')
         self.assertNotContains(resp, 'create a Action')
 
     def test_create_page_and_message_use_the_organisations_meeting_name(self):
-        resp = self.client.get('/meetings/create/', HTTP_HOST=MERCURY)
-        self.assertContains(resp, '<title>Schedule Weekly Meeting — Mercury Org</title>', html=True)
+        resp = self.client.get('/meetings/create/', HTTP_HOST=HARBOUR)
+        self.assertContains(resp, '<title>Schedule Weekly Meeting — Harbour Lights</title>', html=True)
         self.assertContains(resp, 'Schedule Weekly Meeting</h1>')
         self.assertContains(resp, 'Each Weekly Meeting runs 90 minutes')
         self.assertContains(resp, 'bi-calendar-plus me-1"></i>Schedule Weekly Meeting')
         self.assertNotContains(resp, 'Schedule Meeting<')
         resp = self.client.post(
-            '/meetings/create/', {'team': self.mercury_team.pk, 'scheduled_date': '2026-02-02'},
-            HTTP_HOST=MERCURY, follow=True,
+            '/meetings/create/', {'team': self.harbour_team.pk, 'scheduled_date': '2026-02-02'},
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'Weekly Meeting scheduled for 2026-02-02.')
 
     def test_scheduled_detail_shows_the_renamed_agenda(self):
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'bi-play-fill me-1"></i>Start Weekly Meeting')
         self.assertNotContains(resp, 'Start Meeting')
         self.assertEqual(resp.context['segment_names'], RENAMED_SEGMENTS)
@@ -165,7 +165,7 @@ class MeetingTerminologyTest(TestCase):
 
     def test_starting_reports_in_the_organisations_word(self):
         resp = self.client.post(
-            f'/meetings/{self.meeting.pk}/start/', HTTP_HOST=MERCURY, follow=True,
+            f'/meetings/{self.meeting.pk}/start/', HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertEqual(
             [str(m) for m in resp.context['messages']],
@@ -174,7 +174,7 @@ class MeetingTerminologyTest(TestCase):
 
     def test_print_before_completion_warns_in_the_organisations_word(self):
         resp = self.client.get(
-            f'/meetings/{self.meeting.pk}/print/', HTTP_HOST=MERCURY, follow=True,
+            f'/meetings/{self.meeting.pk}/print/', HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertEqual(
             [str(m) for m in resp.context['messages']],
@@ -184,7 +184,7 @@ class MeetingTerminologyTest(TestCase):
 
     def test_conclude_segment_uses_the_organisations_words(self):
         self.start_at_segment(self.meeting, 6)
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         for text in [
             'then rate the weekly meeting 1-10.',
             'Rate This Weekly Meeting',
@@ -206,7 +206,7 @@ class MeetingTerminologyTest(TestCase):
         self.start_at_segment(self.meeting, 6)
         resp = self.client.post(
             f'/meetings/{self.meeting.pk}/complete/', {'cascading_messages': 'Tell everyone.'},
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertEqual(
             [str(m) for m in resp.context['messages']], ['Weekly Meeting completed! Great work.'],
@@ -214,7 +214,7 @@ class MeetingTerminologyTest(TestCase):
 
     def test_runner_uses_the_renamed_segment_and_placeholder(self):
         self.start_at_segment(self.meeting, 3)
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.context['segment_name'], 'Updates')
         self.assertContains(resp, 'Updates Notes')
         self.assertContains(resp, 'Short update — good news or concern')
@@ -223,13 +223,13 @@ class MeetingTerminologyTest(TestCase):
 
     def test_rock_segment_uses_the_organisations_words(self):
         self.start_at_segment(self.meeting, 2)
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Each Objective owner')
         self.assertContains(resp, 'No active Objectives for')
 
     def test_todo_segment_uses_the_organisations_words(self):
         self.start_at_segment(self.meeting, 4)
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Review open Actions for team members')
         self.assertContains(resp, 'No open Actions for the team')
         self.assertContains(resp, 'Add Action')
@@ -239,7 +239,7 @@ class MeetingTerminologyTest(TestCase):
         resp = self.client.post(
             f'/meetings/{self.meeting.pk}/headlines/add/',
             {'headline_type': Headline.TYPE_GOOD, 'text': 'Closed the Acme deal'},
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'Update added.')
         self.assertEqual(self.meeting.headlines.count(), 1)
@@ -251,7 +251,7 @@ class MeetingTerminologyTest(TestCase):
         )
         resp = self.client.post(
             f'/meetings/{self.meeting.pk}/headlines/{headline.pk}/escalate/',
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'Update escalated to Blockers.')
         activity = IssueActivity.objects.get()
@@ -265,17 +265,17 @@ class MeetingTerminologyTest(TestCase):
         resp = self.client.post(
             f'/meetings/{self.meeting.pk}/segue/',
             {'personal_best': 'Ran a 5K', 'business_best': 'Shipped it'},
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'Check-in entry saved.')
 
     def test_completed_meeting_and_print_use_the_organisations_words(self):
         self.meeting.start()
         MeetingNote.objects.create(meeting=self.meeting, segment=2, text='Two off track.')
-        ToDo.objects.create(title='Follow up', owner=self.user, team=self.mercury_team)
+        ToDo.objects.create(title='Follow up', owner=self.user, team=self.harbour_team)
         self.meeting.complete(cascading_messages='Tell everyone.')
 
-        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=MERCURY)
+        resp = self.client.get(f'/meetings/{self.meeting.pk}/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'Objective Review')
         self.assertContains(resp, 'Actions Created This Meeting')
         self.assertContains(resp, 'bi-journal-text me-1"></i>Weekly Meeting Notes')
@@ -287,17 +287,17 @@ class MeetingTerminologyTest(TestCase):
         # organisation lookup is fixed separately (fix/meeting-print-view-org).
         self.meeting.start()
         MeetingNote.objects.create(meeting=self.meeting, segment=2, text='Two off track.')
-        ToDo.objects.create(title='Follow up', owner=self.user, team=self.mercury_team)
+        ToDo.objects.create(title='Follow up', owner=self.user, team=self.harbour_team)
         MeetingRating.objects.create(meeting=self.meeting, participant=self.user, score=9)
         self.meeting.complete(cascading_messages='Tell everyone.')
-        request = RequestFactory().get(f'/meetings/{self.meeting.pk}/print/', HTTP_HOST=MERCURY)
+        request = RequestFactory().get(f'/meetings/{self.meeting.pk}/print/', HTTP_HOST=HARBOUR)
         request.user = self.user
-        request.host_org = self.mercury
+        request.host_org = self.harbour
         request.session = {}
         ctx = _build_runner_context(self.meeting, self.user, get_terms(request))
 
         html = render_to_string('meetings/meeting_print.html', ctx, request=request)
-        self.assertIn('<title>Mercury Team — 2026-01-05 — Weekly Meeting Notes — Print</title>', html)
+        self.assertIn('<title>Harbour Lights Team — 2026-01-05 — Weekly Meeting Notes — Print</title>', html)
         self.assertIn('Weekly Meeting Notes —', html)
         self.assertIn('<span class="fw-semibold small">Weekly Meeting Notes</span>', html)
         self.assertIn('average weekly meeting rating', html)
@@ -308,14 +308,14 @@ class MeetingTerminologyTest(TestCase):
 
     def test_default_host_shows_the_generic_words(self):
         meeting = Meeting.objects.create(
-            team=self.silavapi_team, scheduled_date=date(2026, 1, 5), created_by=self.user,
+            team=self.saltmarsh_team, scheduled_date=date(2026, 1, 5), created_by=self.user,
         )
-        resp = self.client.get('/meetings/', HTTP_HOST=SILAVAPI)
-        self.assertContains(resp, '<title>Weekly Meetings — Silavapi Org</title>', html=True)
+        resp = self.client.get('/meetings/', HTTP_HOST=SALTMARSH)
+        self.assertContains(resp, '<title>Weekly Meetings — Saltmarsh Sailing</title>', html=True)
         self.assertContains(resp, 'Weekly Meetings</h1>')
         self.assertContains(resp, 'bi-plus-lg me-1"></i>Schedule Weekly Meeting')
 
-        resp = self.client.get(f'/meetings/{meeting.pk}/', HTTP_HOST=SILAVAPI)
+        resp = self.client.get(f'/meetings/{meeting.pk}/', HTTP_HOST=SALTMARSH)
         self.assertContains(resp, 'bi-play-fill me-1"></i>Start Weekly Meeting')
         self.assertEqual(resp.context['segment_names'], names_for(Terms()))
         for name in ['Priority Review', 'Updates', 'Action Review']:
@@ -323,12 +323,12 @@ class MeetingTerminologyTest(TestCase):
                 self.assertContains(resp, name)
         self.assertNotContains(resp, 'Objective')
 
-        resp = self.client.post(f'/meetings/{meeting.pk}/start/', HTTP_HOST=SILAVAPI, follow=True)
+        resp = self.client.post(f'/meetings/{meeting.pk}/start/', HTTP_HOST=SALTMARSH, follow=True)
         self.assertEqual(
             [str(m) for m in resp.context['messages']],
             ["Weekly Meeting started! Good luck — you've got 90 minutes."],
         )
         self.start_at_segment(meeting, 6)
-        resp = self.client.get(f'/meetings/{meeting.pk}/', HTTP_HOST=SILAVAPI)
+        resp = self.client.get(f'/meetings/{meeting.pk}/', HTTP_HOST=SALTMARSH)
         self.assertContains(resp, 'Rate This Weekly Meeting')
         self.assertContains(resp, 'bi-flag-fill me-1"></i>Complete Weekly Meeting')
