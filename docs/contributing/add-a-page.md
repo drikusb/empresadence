@@ -7,6 +7,7 @@ description: Where a new documentation page goes, what it must contain, and how 
 ## Before you start
 
 - Read the [style guide](style-guide.md).
+- Write every example with the Harbour Lights demo data. See [Examples and sample data](#examples-rule).
 - You need Docker to build and check the docs. Nothing else is installed on your computer.
 
 ## Choose the right section
@@ -20,6 +21,7 @@ The docs follow the Diátaxis system. It sorts pages by what the reader needs at
 | Look up a fact | Reference | `docs/reference/` |
 | Understand how or why | Explanation | `docs/explanation/` |
 | Install or run the server | Hosting | `docs/hosting/` |
+| Change the code | Developers | `docs/developers/` |
 
 Keep to one topic for each page. If a how-to guide starts to explain why, move that part to an explanation page and link to it.
 

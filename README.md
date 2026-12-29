@@ -32,6 +32,7 @@ The full documentation is in [`docs/`](docs/index.md).
 | Learn to use it | [Your first week](docs/tutorials/first-week.md) and the [how-to guides](docs/how-to/index.md) |
 | Run it for my organisation | [Roles and what each can do](docs/reference/roles.md) |
 | Install, deploy or upgrade it | [Hosting](docs/hosting/index.md) |
+| Change the code | [Developers](docs/developers/index.md) |
 | Look up a setting or a command | [Configuration variables](docs/reference/configuration.md) and [Management commands](docs/reference/management-commands.md) |
 | Work on it with an AI agent | [AGENTS.md](AGENTS.md) |
 | Improve the docs | [docs/README.md](docs/README.md) |

@@ -98,6 +98,7 @@ docker run --rm -v "$PWD":/work -w /work python:3.15-slim python docs/_tools/che
 | `index.md`, `agents.md` | The front page and the page for AI agents |
 | `tutorials/`, `how-to/`, `reference/`, `explanation/` | The four kinds of page |
 | `hosting/` | Installing, deploying and upgrading |
+| `developers/` | How the code fits together, adding a feature, testing and migrations |
 | `contributing/` | The style guide and how to add a page |
 | `_static/screenshots/` | Screenshots, made by script |
 | `_tools/` | The demo data, the screenshot script, its manifest and the image check |

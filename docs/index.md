@@ -18,7 +18,8 @@ Pick the line that describes you.
 |---|---|
 | I use it at work | [Your first week](tutorials/first-week.md), then the [how-to guides](how-to/index.md) |
 | I run it for my organisation | [Invite a person and set their role](how-to/invite-a-person.md) and [Roles and what each can do](reference/roles.md) |
-| I host or develop it | [Hosting](hosting/index.md) and [Configuration variables](reference/configuration.md) |
+| I host it | [Hosting](hosting/index.md) and [Configuration variables](reference/configuration.md) |
+| I change the code | [Developers](developers/index.md) |
 | I am an AI agent | [If you are an AI agent](agents.md) |
 
 <!-- vale Google.FirstPerson = YES -->
@@ -30,6 +31,7 @@ Pick the line that describes you.
 - **[Reference](reference/index.md)** lists facts: roles, words, settings and commands.
 - **[Explanation](explanation/index.md)** describes how the parts fit together and why.
 - **[Hosting](hosting/index.md)** covers installing, deploying and upgrading.
+- **[Developers](developers/index.md)** covers how the code fits together, adding a feature, testing and migrations.
 - **[Contributing to the docs](contributing/index.md)** covers the style guide and how to add a page.
 
 ## The words on your screen may differ
@@ -46,6 +48,7 @@ how-to/index
 reference/index
 explanation/index
 hosting/index
+developers/index
 contributing/index
 agents
 ```

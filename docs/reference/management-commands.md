@@ -30,7 +30,7 @@ Creates an organisation, a domain for it, an Admin account and a first team in o
 | Option | Required | What it does |
 |---|---|---|
 | `--name` | Yes | Organisation name |
-| `--domain` | Yes | Hostname the organisation answers on, such as `acme.example.com`. No scheme, port or path |
+| `--domain` | Yes | Hostname the organisation answers on, such as `harbour-lights.example.com`. No scheme, port or path |
 | `--admin-username` | Yes | Username of the first Admin |
 | `--admin-email` | Yes | Email address of the first Admin |
 | `--admin-password` | No | Password for the Admin. If you leave it out, a random password is generated and printed once. A password on the command line is visible to other users of the server |
@@ -40,8 +40,8 @@ Creates an organisation, a domain for it, an Admin account and a first team in o
 | `--slug` | No | Short name used in addresses and file names. The default is made from the organisation name |
 
 ```bash
-python manage.py create_organization --name "Acme Ltd" --domain acme.example.com \
-  --admin-username acme-admin --admin-email admin@acme.example.com
+python manage.py create_organization --name "Harbour Lights" --domain harbour-lights.example.com \
+  --admin-username ada --admin-email ada.marsh@example.com
 ```
 
 The hostname must also be covered by `ALLOWED_HOSTS`. See [Configuration variables](configuration.md).
@@ -58,7 +58,7 @@ Writes an organisation to a zip archive. Each export is written to the audit log
 | `--out DIR` | Folder to write into. The default is the current folder |
 
 ```bash
-python manage.py export_organization acme-ltd --out /tmp/exports
+python manage.py export_organization harbour-lights --out /tmp/exports
 ```
 
 The archive has the same contents as the browser export. See [Export your organisation's data](../how-to/export-your-data.md).

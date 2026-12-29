@@ -8,7 +8,7 @@ Nobody takes these screenshots by hand. A script signs in to a throwaway copy of
 
 ## The rules
 
-- **Use only the Harbour Lights demo data.** Harbour Lights is a made-up harbour business. Its people are made up and their email addresses end in `example.com`. Never show a real company, a real person or real data.
+- **Use only the Harbour Lights demo data.** Harbour Lights is a made-up harbour business. Its people are made up and their email addresses end in `example.com`. Never show a real company, a real person or real data. Code and shell examples use the same data. See [Examples and sample data](#examples-rule).
 - **Do not edit a screenshot by hand.** If a picture is wrong, change the script and run it again.
 - **Show the step, not the whole page.** Crop to the part the reader needs.
 - **Keep files small.** Aim for under 200 KB each.

@@ -26,6 +26,7 @@ Every page has a `description` in its front matter. It is also in the page's HTM
 | What does this setting do? | [Configuration variables](reference/configuration.md) |
 | How is an organisation created, exported or imported from a script? | [Management commands](reference/management-commands.md) |
 | How do records relate to each other? | [How organisations, teams and roles fit together](explanation/organisations-teams-and-roles.md) and [How the pieces of the weekly rhythm connect](explanation/weekly-rhythm.md) |
+| How is the code laid out, and how does a request find its organisation? | [How the app fits together](developers/how-the-app-fits-together.md) |
 
 ## Things to know before you act for a person
 

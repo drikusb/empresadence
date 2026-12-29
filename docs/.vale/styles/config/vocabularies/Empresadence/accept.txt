@@ -27,3 +27,9 @@ tagline
 writable
 untick
 misspelt
+Priyanka
+Nair
+Lindqvist
+Okafor
+Reyes
+Bo
