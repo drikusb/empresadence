@@ -6,9 +6,9 @@ from apps.accounts.scoping import SESSION_ORG_KEY
 
 from .test_isolation import build_org, pk_urls
 
-HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HOSTS = ['testserver', 'harbour.example.test', 'saltmarsh.example.test']
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 TEAL = '#1f6f8b'
 PLUM = '#7b2d8e'
@@ -20,13 +20,13 @@ class TwoHostsIsolationTest(TestCase):
     words and records, whichever organisation the session has pinned."""
 
     def setUp(self):
-        self.mercury = build_org('Mercury')
-        self.silavapi = build_org('Silavapi')
-        self.brand(self.mercury, MERCURY, 'Mercury Consortium', TEAL, 'Priority', 'Priorities')
-        self.brand(self.silavapi, SILAVAPI, 'Silavapi Collective', PLUM, 'Boulder', 'Boulders')
+        self.harbour = build_org('Harbour Lights')
+        self.saltmarsh = build_org('Saltmarsh')
+        self.brand(self.harbour, HARBOUR, 'Harbour Lights Marina', TEAL, 'Priority', 'Priorities')
+        self.brand(self.saltmarsh, SALTMARSH, 'Saltmarsh Collective', PLUM, 'Boulder', 'Boulders')
         # An admin of both, so the admin-only URLs are refused by scoping, not by role.
         self.user = User.objects.create_user(username='bothuser', password='pw')
-        for fixture in (self.mercury, self.silavapi):
+        for fixture in (self.harbour, self.saltmarsh):
             Membership.objects.create(
                 user=self.user, organization=fixture['org'], role=Membership.ROLE_ADMIN
             )
@@ -67,8 +67,8 @@ class TwoHostsIsolationTest(TestCase):
 
     def test_each_host_is_isolated_whatever_the_session_pins(self):
         for host, mine, theirs in [
-            (MERCURY, self.mercury, self.silavapi),
-            (SILAVAPI, self.silavapi, self.mercury),
+            (HARBOUR, self.harbour, self.saltmarsh),
+            (SALTMARSH, self.saltmarsh, self.harbour),
         ]:
             for pinned in (mine, theirs):
                 with self.subTest(host=host, pinned=pinned['org'].name):
@@ -77,7 +77,7 @@ class TwoHostsIsolationTest(TestCase):
                     self.assert_other_org_records_are_not_found(host, theirs)
 
     def test_own_records_are_reachable_on_the_own_host(self):
-        for host, mine in [(MERCURY, self.mercury), (SILAVAPI, self.silavapi)]:
+        for host, mine in [(HARBOUR, self.harbour), (SALTMARSH, self.saltmarsh)]:
             gets, _ = pk_urls(mine)
             for url in gets:
                 with self.subTest(host=host, url=url):

@@ -7,9 +7,9 @@ from apps.accounts.branding import Brand, brand_for, default_brand
 from apps.accounts.forms import OrganizationSettingsForm
 from apps.accounts.models import Membership, Organization, OrganizationDomain
 
-HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HOSTS = ['testserver', 'harbour.example.test', 'saltmarsh.example.test']
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 TEAL = '#1f6f8b'
 
@@ -46,25 +46,25 @@ class BrandTest(TestCase):
 
     def test_brand_for_organisation(self):
         org = Organization.objects.create(
-            name='Mercury Org', display_name='Mercury Consortium', tagline='Onwards',
-            primary_color=TEAL, navbar_style='primary', support_email='help@mercury.test',
+            name='Harbour Lights', display_name='Harbour Lights Marina', tagline='Onwards',
+            primary_color=TEAL, navbar_style='primary', support_email='help@harbour.test',
         )
         brand = brand_for(org)
-        self.assertEqual(brand.name, 'Mercury Consortium')
+        self.assertEqual(brand.name, 'Harbour Lights Marina')
         self.assertEqual(brand.tagline, 'Onwards')
         self.assertEqual(brand.primary_color, TEAL)
         self.assertEqual(brand.navbar_style, 'primary')
-        self.assertEqual(brand.support_email, 'help@mercury.test')
+        self.assertEqual(brand.support_email, 'help@harbour.test')
         self.assertEqual(brand.logo_url, '')
         self.assertEqual(brand.favicon_url, '')
 
 
 class OrganizationBrandingModelTest(TestCase):
     def test_display_name_falls_back_to_name(self):
-        org = Organization(name='Mercury Org')
-        self.assertEqual(org.get_display_name(), 'Mercury Org')
-        org.display_name = 'Mercury Consortium'
-        self.assertEqual(org.get_display_name(), 'Mercury Consortium')
+        org = Organization(name='Harbour Lights')
+        self.assertEqual(org.get_display_name(), 'Harbour Lights')
+        org.display_name = 'Harbour Lights Marina'
+        self.assertEqual(org.get_display_name(), 'Harbour Lights Marina')
 
     def test_primary_color_must_be_a_six_digit_hex(self):
         for bad in ['red', '#fff', '0d6efd', '#0d6efd0', '#ggg000']:
@@ -116,22 +116,22 @@ class OrgSettingsViewTest(TestCase):
         self.client.force_login(self.admin)
         resp = self.client.post('/org/settings/', {
             'name': 'Settings Org',
-            'display_name': 'Mercury Consortium',
+            'display_name': 'Harbour Lights Marina',
             'tagline': 'Onwards',
             'primary_color': TEAL,
             'navbar_style': 'primary',
-            'support_email': 'help@mercury.test',
-            'email_from_name': 'Mercury Team',
+            'support_email': 'help@harbour.test',
+            'email_from_name': 'Harbour Lights Team',
         }, follow=True)
         self.assertRedirects(resp, '/org/')
         self.assertContains(resp, 'Branding updated.')
         self.org.refresh_from_db()
-        self.assertEqual(self.org.display_name, 'Mercury Consortium')
+        self.assertEqual(self.org.display_name, 'Harbour Lights Marina')
         self.assertEqual(self.org.tagline, 'Onwards')
         self.assertEqual(self.org.primary_color, TEAL)
         self.assertEqual(self.org.navbar_style, 'primary')
-        self.assertEqual(self.org.support_email, 'help@mercury.test')
-        self.assertEqual(self.org.email_from_name, 'Mercury Team')
+        self.assertEqual(self.org.support_email, 'help@harbour.test')
+        self.assertEqual(self.org.email_from_name, 'Harbour Lights Team')
 
     def test_invalid_colour_is_rejected(self):
         self.client.force_login(self.admin)
@@ -169,32 +169,32 @@ class BrandingContextTest(TestCase):
     """The host's organisation brands every page, including the anonymous login page."""
 
     def setUp(self):
-        self.mercury = Organization.objects.create(
-            name='Mercury Org', display_name='Mercury Consortium',
+        self.harbour = Organization.objects.create(
+            name='Harbour Lights', display_name='Harbour Lights Marina',
             primary_color=TEAL, navbar_style='primary',
-            favicon=SimpleUploadedFile('mercury.png', b'\x89PNG', content_type='image/png'),
+            favicon=SimpleUploadedFile('harbour.png', b'\x89PNG', content_type='image/png'),
         )
-        self.silavapi = Organization.objects.create(name='Silavapi Org')
-        OrganizationDomain.objects.create(organization=self.mercury, hostname=MERCURY)
-        OrganizationDomain.objects.create(organization=self.silavapi, hostname=SILAVAPI)
-        self.user = User.objects.create_user(username='mercuryadmin', password='pw')
-        Membership.objects.create(user=self.user, organization=self.mercury, role=Membership.ROLE_ADMIN)
+        self.saltmarsh = Organization.objects.create(name='Saltmarsh Sailing')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname=HARBOUR)
+        OrganizationDomain.objects.create(organization=self.saltmarsh, hostname=SALTMARSH)
+        self.user = User.objects.create_user(username='harbouradmin', password='pw')
+        Membership.objects.create(user=self.user, organization=self.harbour, role=Membership.ROLE_ADMIN)
 
     def tearDown(self):
-        self.mercury.favicon.delete(save=False)
+        self.harbour.favicon.delete(save=False)
 
     def test_anonymous_login_page_carries_the_host_org_brand(self):
-        resp = self.client.get('/accounts/login/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/accounts/login/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'Mercury Consortium')
-        self.assertContains(resp, '<title>Sign In — Mercury Consortium</title>', html=True)
-        self.assertContains(resp, f'<link rel="icon" href="{self.mercury.favicon.url}">', html=True)
+        self.assertContains(resp, 'Harbour Lights Marina')
+        self.assertContains(resp, '<title>Sign In — Harbour Lights Marina</title>', html=True)
+        self.assertContains(resp, f'<link rel="icon" href="{self.harbour.favicon.url}">', html=True)
         self.assertNotContains(resp, 'EOS App')
 
     def test_other_host_shows_its_own_org_and_not_the_first(self):
-        resp = self.client.get('/accounts/login/', HTTP_HOST=SILAVAPI)
-        self.assertContains(resp, 'Silavapi Org')
-        self.assertNotContains(resp, 'Mercury')
+        resp = self.client.get('/accounts/login/', HTTP_HOST=SALTMARSH)
+        self.assertContains(resp, 'Saltmarsh Sailing')
+        self.assertNotContains(resp, 'Harbour Lights')
         self.assertNotContains(resp, 'rel="icon"')
 
     @override_settings(DEFAULT_BRAND_NAME='Empresadence')
@@ -202,42 +202,42 @@ class BrandingContextTest(TestCase):
         resp = self.client.get('/accounts/login/', HTTP_HOST='testserver')
         self.assertContains(resp, 'Empresadence')
         self.assertContains(resp, 'Operating cadence for leadership teams')
-        self.assertNotContains(resp, 'Mercury')
+        self.assertNotContains(resp, 'Harbour Lights')
         self.assertNotContains(resp, '--bs-primary:')
 
     def test_navbar_style_and_colour_apply_only_to_the_org_that_set_them(self):
         self.client.force_login(self.user)
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertContains(resp, 'navbar navbar-expand-lg navbar-dark bg-primary')
         self.assertContains(resp, f'--bs-primary: {TEAL};')
         self.assertContains(resp, '--bs-primary-rgb: 31, 111, 139;')
 
-        Membership.objects.create(user=self.user, organization=self.silavapi)
-        resp = self.client.get('/', HTTP_HOST=SILAVAPI)
+        Membership.objects.create(user=self.user, organization=self.saltmarsh)
+        resp = self.client.get('/', HTTP_HOST=SALTMARSH)
         self.assertContains(resp, 'navbar navbar-expand-lg navbar-dark bg-dark')
         self.assertNotContains(resp, '--bs-primary:')
         self.assertNotContains(resp, 'navbar-dark bg-primary')
 
     def test_page_title_uses_the_display_name(self):
         self.client.force_login(self.user)
-        resp = self.client.get('/org/settings/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/org/settings/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, '<title>Organisation settings — Mercury Consortium</title>', html=True)
+        self.assertContains(resp, '<title>Organisation settings — Harbour Lights Marina</title>', html=True)
 
     def test_child_template_page_title_carries_the_brand(self):
         self.client.force_login(self.user)
         for path, title in [
-            ('/', 'Dashboard — Mercury Consortium'),
-            ('/rocks/?quarter=1&year=2026', 'Priorities — Q1 2026 — Mercury Consortium'),
+            ('/', 'Dashboard — Harbour Lights Marina'),
+            ('/rocks/?quarter=1&year=2026', 'Priorities — Q1 2026 — Harbour Lights Marina'),
         ]:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertContains(resp, f'<title>{title}</title>', html=True)
 
     def test_logged_in_user_on_the_main_host_gets_their_active_org_brand(self):
         self.client.force_login(self.user)
         resp = self.client.get('/', HTTP_HOST='testserver')
-        self.assertContains(resp, 'Mercury Consortium')
+        self.assertContains(resp, 'Harbour Lights Marina')
         self.assertContains(resp, 'navbar-dark bg-primary')
 
 

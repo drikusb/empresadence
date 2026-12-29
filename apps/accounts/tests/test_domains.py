@@ -13,9 +13,9 @@ from apps.accounts.scoping import SESSION_ORG_KEY
 from .test_isolation import build_org, pk_urls
 from .test_memberships import TwoOrgMixin
 
-HOSTS = ['testserver', 'mercury.example.test', 'silavapi.example.test']
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HOSTS = ['testserver', 'harbour.example.test', 'saltmarsh.example.test']
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 
 class OrganizationDomainModelTest(TestCase):
@@ -76,21 +76,21 @@ class OrganizationDomainModelTest(TestCase):
 class OrganizationDomainMiddlewareTest(TestCase):
     def setUp(self):
         self.org = Organization.objects.create(name='Middleware Org')
-        OrganizationDomain.objects.create(organization=self.org, hostname=MERCURY)
+        OrganizationDomain.objects.create(organization=self.org, hostname=HARBOUR)
         self.factory = RequestFactory()
         self.middleware = OrganizationDomainMiddleware(lambda request: 'response')
 
-    def _request(self, path='/', host=MERCURY, user=None):
+    def _request(self, path='/', host=HARBOUR, user=None):
         request = self.factory.get(path, HTTP_HOST=host)
         request.user = user or AnonymousUser()
         return request
 
     @override_settings(ALLOWED_HOSTS=HOSTS)
     def test_resolves_hostname_ignoring_case_and_port(self):
-        request = self._request(host='Mercury.Example.TEST:8000')
+        request = self._request(host='Harbour.Example.TEST:8000')
         self.middleware(request)
         self.assertEqual(request.host_org, self.org)
-        self.assertEqual(request.org_domain.hostname, MERCURY)
+        self.assertEqual(request.org_domain.hostname, HARBOUR)
 
     @override_settings(ALLOWED_HOSTS=HOSTS)
     def test_unmapped_host_leaves_both_attributes_none(self):
@@ -137,10 +137,10 @@ class PinnedHostTest(TestCase):
     """Requests on an organisation's hostname are scoped to it whatever the session says."""
 
     def setUp(self):
-        self.mercury = build_org('Mercury')
-        self.silavapi = build_org('Silavapi')
-        OrganizationDomain.objects.create(organization=self.mercury['org'], hostname=MERCURY)
-        OrganizationDomain.objects.create(organization=self.silavapi['org'], hostname=SILAVAPI)
+        self.harbour = build_org('Harbour Lights')
+        self.saltmarsh = build_org('Saltmarsh')
+        OrganizationDomain.objects.create(organization=self.harbour['org'], hostname=HARBOUR)
+        OrganizationDomain.objects.create(organization=self.saltmarsh['org'], hostname=SALTMARSH)
 
     def _pin_session_to(self, org):
         session = self.client.session
@@ -148,116 +148,116 @@ class PinnedHostTest(TestCase):
         session.save()
 
     def test_member_gets_host_org_regardless_of_session(self):
-        self.client.force_login(self.mercury['user'])
-        self._pin_session_to(self.silavapi['org'])
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        self.client.force_login(self.harbour['user'])
+        self._pin_session_to(self.saltmarsh['org'])
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.context['active_org'], self.mercury['org'])
-        self.assertEqual(resp.context['user_orgs'], [self.mercury['org']])
+        self.assertEqual(resp.context['active_org'], self.harbour['org'])
+        self.assertEqual(resp.context['user_orgs'], [self.harbour['org']])
 
     def test_user_in_both_orgs_follows_the_host_not_the_session(self):
-        both = self.mercury['user']
-        Membership.objects.create(user=both, organization=self.silavapi['org'])
-        both.profile.teams.add(self.silavapi['team'])
+        both = self.harbour['user']
+        Membership.objects.create(user=both, organization=self.saltmarsh['org'])
+        both.profile.teams.add(self.saltmarsh['team'])
         self.client.force_login(both)
-        self._pin_session_to(self.silavapi['org'])
+        self._pin_session_to(self.saltmarsh['org'])
 
         q1 = {'quarter': 1, 'year': 2026}
-        resp = self.client.get('/rocks/', q1, HTTP_HOST=MERCURY)
-        self.assertEqual(resp.context['active_org'], self.mercury['org'])
-        self.assertContains(resp, 'Mercury Rock')
-        self.assertNotContains(resp, 'Silavapi Rock')
+        resp = self.client.get('/rocks/', q1, HTTP_HOST=HARBOUR)
+        self.assertEqual(resp.context['active_org'], self.harbour['org'])
+        self.assertContains(resp, 'Harbour Lights Rock')
+        self.assertNotContains(resp, 'Saltmarsh Rock')
         self.assertNotContains(resp, 'Switch Organisation')
 
-        resp = self.client.get('/rocks/', q1, HTTP_HOST=SILAVAPI)
-        self.assertEqual(resp.context['active_org'], self.silavapi['org'])
-        self.assertContains(resp, 'Silavapi Rock')
+        resp = self.client.get('/rocks/', q1, HTTP_HOST=SALTMARSH)
+        self.assertEqual(resp.context['active_org'], self.saltmarsh['org'])
+        self.assertContains(resp, 'Saltmarsh Rock')
 
     def test_switching_to_another_org_on_a_pinned_host_is_not_found(self):
-        both = self.mercury['user']
-        Membership.objects.create(user=both, organization=self.silavapi['org'])
+        both = self.harbour['user']
+        Membership.objects.create(user=both, organization=self.saltmarsh['org'])
         self.client.force_login(both)
-        url = f'/org/{self.silavapi["org"].pk}/switch/'
-        self.assertEqual(self.client.post(url, HTTP_HOST=MERCURY).status_code, 404)
-        url = f'/org/{self.mercury["org"].pk}/switch/'
-        self.assertEqual(self.client.post(url, HTTP_HOST=MERCURY).status_code, 302)
+        url = f'/org/{self.saltmarsh["org"].pk}/switch/'
+        self.assertEqual(self.client.post(url, HTTP_HOST=HARBOUR).status_code, 404)
+        url = f'/org/{self.harbour["org"].pk}/switch/'
+        self.assertEqual(self.client.post(url, HTTP_HOST=HARBOUR).status_code, 302)
 
     def test_other_orgs_records_are_not_found_on_this_host_even_for_a_member_of_both(self):
-        both = self.mercury['user']
-        Membership.objects.create(user=both, organization=self.silavapi['org'])
-        both.profile.teams.add(self.silavapi['team'])
+        both = self.harbour['user']
+        Membership.objects.create(user=both, organization=self.saltmarsh['org'])
+        both.profile.teams.add(self.saltmarsh['team'])
         self.client.force_login(both)
-        gets, posts = pk_urls(self.silavapi)
+        gets, posts = pk_urls(self.saltmarsh)
         for url in gets:
             with self.subTest(method='GET', url=url):
-                self.assertEqual(self.client.get(url, HTTP_HOST=MERCURY).status_code, 404)
+                self.assertEqual(self.client.get(url, HTTP_HOST=HARBOUR).status_code, 404)
         for url, data in posts:
             with self.subTest(method='POST', url=url):
-                self.assertEqual(self.client.post(url, data, HTTP_HOST=MERCURY).status_code, 404)
+                self.assertEqual(self.client.post(url, data, HTTP_HOST=HARBOUR).status_code, 404)
 
     def test_non_member_is_forbidden_on_app_pages(self):
-        self.client.force_login(self.silavapi['user'])
+        self.client.force_login(self.saltmarsh['user'])
         for path in ['/', '/rocks/']:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertEqual(resp.status_code, 403)
                 self.assertContains(resp, "You don't have access to this organisation", status_code=403)
                 self.assertContains(resp, '/accounts/logout/', status_code=403)
 
     def test_non_member_can_still_log_out(self):
-        self.client.force_login(self.silavapi['user'])
-        resp = self.client.post('/accounts/logout/', HTTP_HOST=MERCURY)
+        self.client.force_login(self.saltmarsh['user'])
+        resp = self.client.post('/accounts/logout/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 302)
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_login_page_is_public_on_a_pinned_host(self):
-        self.assertEqual(self.client.get('/accounts/login/', HTTP_HOST=MERCURY).status_code, 200)
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        self.assertEqual(self.client.get('/accounts/login/', HTTP_HOST=HARBOUR).status_code, 200)
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertRedirects(resp, '/accounts/login/?next=/', fetch_redirect_response=False)
 
     def test_superuser_without_membership_sees_the_host_org(self):
         root = User.objects.create_superuser(username='root', password='pw')
         self.client.force_login(root)
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.context['active_org'], self.mercury['org'])
-        self.assertEqual(resp.context['user_orgs'], [self.mercury['org']])
+        self.assertEqual(resp.context['active_org'], self.harbour['org'])
+        self.assertEqual(resp.context['user_orgs'], [self.harbour['org']])
 
     def test_org_setup_redirects_home_on_a_pinned_host(self):
         root = User.objects.create_superuser(username='root', password='pw')
         self.client.force_login(root)
-        resp = self.client.get('/org/setup/', HTTP_HOST=MERCURY, follow=True)
+        resp = self.client.get('/org/setup/', HTTP_HOST=HARBOUR, follow=True)
         self.assertRedirects(resp, '/')
-        self.assertContains(resp, 'This address belongs to Mercury Org')
-        self.client.post('/org/setup/', {'name': 'Sneaky Org'}, HTTP_HOST=MERCURY)
+        self.assertContains(resp, 'This address belongs to Harbour Lights')
+        self.client.post('/org/setup/', {'name': 'Sneaky Org'}, HTTP_HOST=HARBOUR)
         self.assertFalse(Organization.objects.filter(name='Sneaky Org').exists())
 
     @override_settings(SITE_URL='https://eos.example.test')
     def test_invite_email_links_to_the_org_domain(self):
-        self.client.force_login(self.mercury['user'])
+        self.client.force_login(self.harbour['user'])
         resp = self.client.post('/users/invite/', {
             'username': 'invitee', 'email': 'invitee@example.com',
-            'role': Membership.ROLE_MEMBER, 'teams': [self.mercury['team'].pk],
-        }, HTTP_HOST=MERCURY)
+            'role': Membership.ROLE_MEMBER, 'teams': [self.harbour['team'].pk],
+        }, HTTP_HOST=HARBOUR)
         self.assertEqual(resp.status_code, 302)
-        self.assertIn('https://mercury.example.test/accounts/reset/', mail.outbox[0].body)
+        self.assertIn('https://harbour.example.test/accounts/reset/', mail.outbox[0].body)
 
     @override_settings(SITE_URL='https://eos.example.test')
     def test_invite_email_falls_back_to_the_request_host_without_a_domain(self):
-        OrganizationDomain.objects.filter(organization=self.mercury['org']).delete()
-        self.client.force_login(self.mercury['user'])
+        OrganizationDomain.objects.filter(organization=self.harbour['org']).delete()
+        self.client.force_login(self.harbour['user'])
         self.client.post('/users/invite/', {
             'username': 'invitee', 'email': 'invitee@example.com',
-            'role': Membership.ROLE_MEMBER, 'teams': [self.mercury['team'].pk],
+            'role': Membership.ROLE_MEMBER, 'teams': [self.harbour['team'].pk],
         }, HTTP_HOST='testserver')
         self.assertIn('http://testserver/accounts/reset/', mail.outbox[0].body)
 
     def test_active_org_is_resolved_once_per_request(self):
-        self.client.force_login(self.mercury['user'])
+        self.client.force_login(self.harbour['user'])
         with mock.patch(
-            'apps.accounts.scoping._resolve_active_org', return_value=self.mercury['org']
+            'apps.accounts.scoping._resolve_active_org', return_value=self.harbour['org']
         ) as resolve:
-            self.client.get('/', HTTP_HOST=MERCURY)
+            self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertEqual(resolve.call_count, 1)
 
 
@@ -267,7 +267,7 @@ class UnpinnedHostTest(TwoOrgMixin, TestCase):
 
     def setUp(self):
         super().setUp()
-        OrganizationDomain.objects.create(organization=self.alpha['org'], hostname=MERCURY)
+        OrganizationDomain.objects.create(organization=self.alpha['org'], hostname=HARBOUR)
 
     def test_session_switcher_still_works_on_an_unmapped_host(self):
         resp = self.client.get('/', HTTP_HOST='testserver')
@@ -281,6 +281,6 @@ class UnpinnedHostTest(TwoOrgMixin, TestCase):
 
     def test_pinned_host_overrides_a_session_switched_elsewhere(self):
         self.switch_to(self.beta)
-        resp = self.client.get('/', HTTP_HOST=MERCURY)
+        resp = self.client.get('/', HTTP_HOST=HARBOUR)
         self.assertEqual(resp.context['active_org'], self.alpha['org'])
         self.assertEqual(self.client.session[SESSION_ORG_KEY], self.beta['org'].pk)

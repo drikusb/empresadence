@@ -6,8 +6,8 @@ from apps.issues.models import Issue
 from apps.rocks.forms import RockDependencyForm, RockForm
 from apps.rocks.models import Rock
 
-MERCURY = 'mercury.example.test'
-SILAVAPI = 'silavapi.example.test'
+HARBOUR = 'harbour.example.test'
+SALTMARSH = 'saltmarsh.example.test'
 
 # Distinct from the shipped defaults ('Priority', 'Step') so the default-host
 # test below can tell "customised" apart from "just happens to match the default."
@@ -36,22 +36,22 @@ def make_rock(team, owner, title):
     )
 
 
-@override_settings(ALLOWED_HOSTS=['testserver', MERCURY, SILAVAPI])
+@override_settings(ALLOWED_HOSTS=['testserver', HARBOUR, SALTMARSH])
 class RockTerminologyTest(TestCase):
     """The Rocks pages use the words the organisation chose."""
 
     def setUp(self):
-        self.org, self.team, self.user = make_org('Mercury', MERCURY, PRIORITIES)
+        self.org, self.team, self.user = make_org('Harbour Lights', HARBOUR, PRIORITIES)
         self.rock = make_rock(self.team, self.user, 'Launch the beta')
         self.other_rock = make_rock(self.team, self.user, 'Hire a designer')
 
-        self.default_org, self.default_team, self.default_user = make_org('Silavapi', SILAVAPI)
+        self.default_org, self.default_team, self.default_user = make_org('Saltmarsh', SALTMARSH)
         self.default_rock = make_rock(self.default_team, self.default_user, 'Open the shop')
         make_rock(self.default_team, self.default_user, 'Close the books')
 
         self.quarter_label = f'Q{Rock.current_quarter()} {Rock.current_year()}'
 
-    def get(self, path, host=MERCURY):
+    def get(self, path, host=HARBOUR):
         return self.client.get(path, HTTP_HOST=host)
 
     def test_list_page_uses_the_organisations_words(self):
@@ -129,7 +129,7 @@ class RockTerminologyTest(TestCase):
             'quarter': Rock.current_quarter(),
             'year': Rock.current_year(),
             'due_date': Rock.quarter_end_date(Rock.current_quarter(), Rock.current_year()),
-        }, HTTP_HOST=MERCURY, follow=True)
+        }, HTTP_HOST=HARBOUR, follow=True)
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Objective &quot;Ship the thing&quot; created.')
         self.assertNotContains(resp, 'Rock &quot;Ship the thing&quot; created.')
@@ -152,8 +152,8 @@ class RockTerminologyTest(TestCase):
             title='Till keeps freezing', originating_team=self.default_team, created_by=self.default_user,
         )
         for user, host, rock, expected in [
-            (self.user, MERCURY, self.rock, ['— Select Objective —', '— Select Blocker —', 'New phase…']),
-            (self.default_user, SILAVAPI, self.default_rock,
+            (self.user, HARBOUR, self.rock, ['— Select Objective —', '— Select Blocker —', 'New phase…']),
+            (self.default_user, SALTMARSH, self.default_rock,
              ['— Select Priority —', '— Select Blocker —', 'New step…']),
         ]:
             self.client.force_login(user)
@@ -173,13 +173,13 @@ class RockTerminologyTest(TestCase):
         self.client.force_login(self.user)
         resp = self.client.post(
             f'/rocks/{self.rock.pk}/milestones/add/', {'title': 'Write the brief'},
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'Phase added.')
         self.assertNotContains(resp, 'Milestone added.')
         resp = self.client.post(
             f'/rocks/{self.rock.pk}/milestones/add/', {'title': ''},
-            HTTP_HOST=MERCURY, follow=True,
+            HTTP_HOST=HARBOUR, follow=True,
         )
         self.assertContains(resp, 'The phase was not added because it has no title.')
 
@@ -190,12 +190,12 @@ class RockTerminologyTest(TestCase):
         self.assertContains(
             resp, f'<title>Delete Objective — {self.org.get_display_name()}</title>', html=True
         )
-        resp = self.client.post(f'/rocks/{self.rock.pk}/delete/', HTTP_HOST=MERCURY, follow=True)
+        resp = self.client.post(f'/rocks/{self.rock.pk}/delete/', HTTP_HOST=HARBOUR, follow=True)
         self.assertContains(resp, 'Objective &quot;Launch the beta&quot; deleted.')
 
     def test_default_host_shows_the_generic_words(self):
         self.client.force_login(self.default_user)
-        resp = self.get('/rocks/', host=SILAVAPI)
+        resp = self.get('/rocks/', host=SALTMARSH)
         self.assertEqual(resp.status_code, 200)
         self.assertContains(
             resp,
@@ -205,7 +205,7 @@ class RockTerminologyTest(TestCase):
         self.assertContains(resp, '2 Priorities')
         self.assertContains(resp, 'New Priority')
         self.assertNotContains(resp, 'Objectiv')
-        resp = self.get(f'/rocks/{Rock.objects.filter(team=self.default_team).first().pk}/', host=SILAVAPI)
+        resp = self.get(f'/rocks/{Rock.objects.filter(team=self.default_team).first().pk}/', host=SALTMARSH)
         self.assertContains(resp, '<i class="bi bi-flag me-1"></i>Steps')
 
     def test_company_wide_lines_use_the_organisations_words(self):
@@ -239,7 +239,7 @@ class RockFormTerminologyTest(TestCase):
     """Form placeholders and labels come from the team's organisation."""
 
     def setUp(self):
-        self.org, self.team, self.user = make_org('Mercury', MERCURY, PRIORITIES)
+        self.org, self.team, self.user = make_org('Harbour Lights', HARBOUR, PRIORITIES)
         self.rock = make_rock(self.team, self.user, 'Launch the beta')
 
     def test_rock_form_uses_the_teams_organisation_words(self):

@@ -27,14 +27,14 @@ class TerminologyEmailTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username='mailee', email='mailee@example.com', password='pw')
-        self.mercury = Organization.objects.create(
-            name='Mercury Org', display_name='Mercury Consortium', terminology=RENAMED,
+        self.harbour = Organization.objects.create(
+            name='Harbour Lights', display_name='Harbour Lights Marina', terminology=RENAMED,
         )
-        OrganizationDomain.objects.create(organization=self.mercury, hostname='mercury.example.test')
-        self.mercury_team = Team.objects.create(organization=self.mercury, name='Mercury Team')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname='harbour.example.test')
+        self.harbour_team = Team.objects.create(organization=self.harbour, name='Harbour Lights Team')
         self.plain = Organization.objects.create(name='Plain Org')
         self.plain_team = Team.objects.create(organization=self.plain, name='Plain Team')
-        for org in (self.mercury, self.plain):
+        for org in (self.harbour, self.plain):
             Membership.objects.create(user=self.user, organization=org)
 
     def todo(self, team, title):
@@ -49,32 +49,32 @@ class TerminologyEmailTest(TestCase):
         )
 
     def test_overdue_digest_uses_the_organisations_todo_word(self):
-        send_overdue_todo_digest(self.user, [self.todo(self.mercury_team, 'Late')], organization=self.mercury)
+        send_overdue_todo_digest(self.user, [self.todo(self.harbour_team, 'Late')], organization=self.harbour)
         message = mail.outbox[0]
-        self.assertEqual(message.subject, '1 overdue Action — Mercury Consortium')
+        self.assertEqual(message.subject, '1 overdue Action — Harbour Lights Marina')
         self.assertIn('You have 1 overdue Action:', message.body)
         self.assertIn('View your Actions:', message.body)
         self.assertNotIn('To-Do', message.body)
 
     def test_overdue_digest_pluralises_the_organisations_word(self):
-        todos = [self.todo(self.mercury_team, 'Late one'), self.todo(self.mercury_team, 'Late two')]
-        send_overdue_todo_digest(self.user, todos, organization=self.mercury)
+        todos = [self.todo(self.harbour_team, 'Late one'), self.todo(self.harbour_team, 'Late two')]
+        send_overdue_todo_digest(self.user, todos, organization=self.harbour)
         message = mail.outbox[0]
-        self.assertEqual(message.subject, '2 overdue Actions — Mercury Consortium')
+        self.assertEqual(message.subject, '2 overdue Actions — Harbour Lights Marina')
         self.assertIn('You have 2 overdue Actions:', message.body)
 
     def test_meeting_reminder_uses_the_organisations_meeting_word(self):
-        meeting = Meeting.objects.create(team=self.mercury_team, scheduled_date=date.today())
+        meeting = Meeting.objects.create(team=self.harbour_team, scheduled_date=date.today())
         send_meeting_reminder(self.user, meeting)
         message = mail.outbox[0]
-        self.assertEqual(message.subject, 'Weekly Meeting today — Mercury Team')
+        self.assertEqual(message.subject, 'Weekly Meeting today — Harbour Lights Team')
         self.assertIn('has its Weekly Meeting scheduled for today', message.body)
         self.assertIn('View the Weekly Meeting:', message.body)
         self.assertNotIn('Level 10', message.body)
         self.assertNotIn('View the meeting:', message.body)
 
     def test_rock_alert_uses_the_organisations_rock_word(self):
-        send_rock_off_track_alert(self.rock(self.mercury_team, 'Launch'))
+        send_rock_off_track_alert(self.rock(self.harbour_team, 'Launch'))
         message = mail.outbox[0]
         self.assertEqual(message.subject, 'Priority marked off track: Launch')
         self.assertIn('Your Priority "Launch"', message.body)
@@ -103,10 +103,10 @@ class TerminologyEmailTest(TestCase):
         self.assertEqual(message.subject, '2 overdue Actions — EOS App')
         self.assertIn('You have 2 overdue Actions:', message.body)
 
-    @override_settings(ALLOWED_HOSTS=['testserver', 'mercury.example.test'])
+    @override_settings(ALLOWED_HOSTS=['testserver', 'harbour.example.test'])
     def test_preferences_page_labels_use_the_organisations_words(self):
         self.client.force_login(self.user)
-        resp = self.client.get('/notifications/preferences/', HTTP_HOST='mercury.example.test')
+        resp = self.client.get('/notifications/preferences/', HTTP_HOST='harbour.example.test')
         self.assertContains(resp, 'Overdue Action digest')
         self.assertContains(resp, 'Weekly Meeting day reminders')
         self.assertContains(resp, 'Priority off-track alerts')

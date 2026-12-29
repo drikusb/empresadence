@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from apps.accounts.models import Membership, Organization, OrganizationDomain, Team
 from apps.accounts.tests.test_isolation import build_org, pk_urls
 
-MERCURY = 'mercury.example.test'
+HARBOUR = 'harbour.example.test'
 TITLE = re.compile(r'<title>(.*?)</title>', re.DOTALL)
 
 
@@ -15,23 +15,23 @@ def page_title(resp):
     return match.group(1).strip() if match else None
 
 
-@override_settings(ALLOWED_HOSTS=['testserver', MERCURY])
+@override_settings(ALLOWED_HOSTS=['testserver', HARBOUR])
 class BrandedPageTitleTest(TestCase):
     """Every page's <title> ends with the organisation's display name, not the default brand."""
 
     def setUp(self):
-        self.mercury = Organization.objects.create(name='Mercury Org', display_name='Mercury Consortium')
-        OrganizationDomain.objects.create(organization=self.mercury, hostname=MERCURY)
-        team = Team.objects.create(organization=self.mercury, name='Mercury Team')
-        self.user = User.objects.create_user(username='mercurymember', password='pw')
-        Membership.objects.create(user=self.user, organization=self.mercury)
+        self.harbour = Organization.objects.create(name='Harbour Lights', display_name='Harbour Lights Marina')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname=HARBOUR)
+        team = Team.objects.create(organization=self.harbour, name='Harbour Lights Team')
+        self.user = User.objects.create_user(username='harbourmember', password='pw')
+        Membership.objects.create(user=self.user, organization=self.harbour)
         self.user.profile.teams.add(team)
 
     def assertBrandedTitle(self, resp, path):
         self.assertEqual(resp.status_code, 200, path)
         title = page_title(resp)
         self.assertIsNotNone(title, f'{path} has no <title>')
-        self.assertTrue(title.endswith(' — Mercury Consortium'), f'{path}: {title!r}')
+        self.assertTrue(title.endswith(' — Harbour Lights Marina'), f'{path}: {title!r}')
         self.assertFalse(title.startswith(' —'), f'{path} has an empty page title: {title!r}')
         self.assertNotIn('EOS App', title, path)
 
@@ -39,36 +39,36 @@ class BrandedPageTitleTest(TestCase):
         self.client.force_login(self.user)
         for path in ['/', '/rocks/', '/issues/', '/todos/', '/scorecards/', '/vision/', '/meetings/', '/accountability/']:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertBrandedTitle(resp, path)
 
     def test_specific_titles(self):
         self.client.force_login(self.user)
         for path, title in [
-            ('/', 'Dashboard — Mercury Consortium'),
-            ('/issues/', 'Blockers — Mercury Consortium'),
-            ('/todos/', 'Actions — Mercury Consortium'),
-            ('/scorecards/', 'Metrics Boards — Mercury Consortium'),
-            ('/meetings/', 'Weekly Meetings — Mercury Consortium'),
-            ('/vision/', 'Vision and Delivery Board — Mercury Consortium'),
+            ('/', 'Dashboard — Harbour Lights Marina'),
+            ('/issues/', 'Blockers — Harbour Lights Marina'),
+            ('/todos/', 'Actions — Harbour Lights Marina'),
+            ('/scorecards/', 'Metrics Boards — Harbour Lights Marina'),
+            ('/meetings/', 'Weekly Meetings — Harbour Lights Marina'),
+            ('/vision/', 'Vision and Delivery Board — Harbour Lights Marina'),
         ]:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertContains(resp, f'<title>{title}</title>', html=True)
 
     def test_anonymous_pages(self):
         for path in ['/accounts/login/', '/accounts/password_reset/done/', '/accounts/reset/done/']:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertBrandedTitle(resp, path)
 
     def test_password_reset_titles(self):
         for path, title in [
-            ('/accounts/password_reset/done/', 'Check Your Email — Mercury Consortium'),
-            ('/accounts/reset/done/', 'Password Reset Complete — Mercury Consortium'),
+            ('/accounts/password_reset/done/', 'Check Your Email — Harbour Lights Marina'),
+            ('/accounts/reset/done/', 'Password Reset Complete — Harbour Lights Marina'),
         ]:
             with self.subTest(path=path):
-                resp = self.client.get(path, HTTP_HOST=MERCURY)
+                resp = self.client.get(path, HTTP_HOST=HARBOUR)
                 self.assertContains(resp, f'<title>{title}</title>', html=True)
 
 

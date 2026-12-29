@@ -23,12 +23,12 @@ class OrgDomainEmailLinksTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username='mailee', email='mailee@example.com', password='pw')
-        self.mercury = Organization.objects.create(name='Mercury Org')
-        OrganizationDomain.objects.create(organization=self.mercury, hostname='mercury.example.test')
-        self.mercury_team = Team.objects.create(organization=self.mercury, name='Mercury Team')
+        self.harbour = Organization.objects.create(name='Harbour Lights')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname='harbour.example.test')
+        self.harbour_team = Team.objects.create(organization=self.harbour, name='Harbour Lights Team')
         self.plain = Organization.objects.create(name='Plain Org')
         self.plain_team = Team.objects.create(organization=self.plain, name='Plain Team')
-        for org in (self.mercury, self.plain):
+        for org in (self.harbour, self.plain):
             Membership.objects.create(user=self.user, organization=org)
 
     def _todo(self, team, title):
@@ -37,9 +37,9 @@ class OrgDomainEmailLinksTest(TestCase):
         )
 
     def test_overdue_digest_links_to_the_org_domain(self):
-        todo = self._todo(self.mercury_team, 'Mercury thing')
-        send_overdue_todo_digest(self.user, [todo], organization=self.mercury)
-        self.assertIn('https://mercury.example.test/todos/', mail.outbox[0].body)
+        todo = self._todo(self.harbour_team, 'Harbour Lights thing')
+        send_overdue_todo_digest(self.user, [todo], organization=self.harbour)
+        self.assertIn('https://harbour.example.test/todos/', mail.outbox[0].body)
         self.assertNotIn('eos.example.test', mail.outbox[0].body)
 
     def test_overdue_digest_falls_back_to_site_url(self):
@@ -52,24 +52,24 @@ class OrgDomainEmailLinksTest(TestCase):
 
     def test_primary_domain_wins_over_an_alias(self):
         OrganizationDomain.objects.create(
-            organization=self.mercury, hostname='hg.example.test', is_primary=True
+            organization=self.harbour, hostname='hg.example.test', is_primary=True
         )
-        todo = self._todo(self.mercury_team, 'Mercury thing')
-        send_overdue_todo_digest(self.user, [todo], organization=self.mercury)
+        todo = self._todo(self.harbour_team, 'Harbour Lights thing')
+        send_overdue_todo_digest(self.user, [todo], organization=self.harbour)
         self.assertIn('https://hg.example.test/todos/', mail.outbox[0].body)
 
     def test_meeting_reminder_links_to_the_teams_org_domain(self):
-        meeting = Meeting.objects.create(team=self.mercury_team, scheduled_date=date.today())
+        meeting = Meeting.objects.create(team=self.harbour_team, scheduled_date=date.today())
         send_meeting_reminder(self.user, meeting)
-        self.assertIn(f'https://mercury.example.test{meeting.get_absolute_url()}', mail.outbox[0].body)
+        self.assertIn(f'https://harbour.example.test{meeting.get_absolute_url()}', mail.outbox[0].body)
 
     def test_rock_alert_links_to_the_teams_org_domain(self):
         rock = Rock.objects.create(
-            title='Mercury Rock', owner=self.user, team=self.mercury_team,
+            title='Harbour Lights Rock', owner=self.user, team=self.harbour_team,
             quarter=1, year=2026, due_date=date(2026, 3, 31), status=Rock.STATUS_OFF_TRACK,
         )
         send_rock_off_track_alert(rock)
-        self.assertIn(f'https://mercury.example.test{rock.get_absolute_url()}', mail.outbox[0].body)
+        self.assertIn(f'https://harbour.example.test{rock.get_absolute_url()}', mail.outbox[0].body)
 
     def test_rock_alert_falls_back_to_site_url(self):
         rock = Rock.objects.create(
@@ -80,8 +80,8 @@ class OrgDomainEmailLinksTest(TestCase):
         self.assertIn(f'https://eos.example.test{rock.get_absolute_url()}', mail.outbox[0].body)
 
     def test_invite_email_keeps_the_reset_url_it_is_given(self):
-        send_user_invite_email(self.user, self.mercury, 'https://mercury.example.test/accounts/reset/x/y/')
-        self.assertIn('https://mercury.example.test/accounts/reset/x/y/', mail.outbox[0].body)
+        send_user_invite_email(self.user, self.harbour, 'https://harbour.example.test/accounts/reset/x/y/')
+        self.assertIn('https://harbour.example.test/accounts/reset/x/y/', mail.outbox[0].body)
 
 
 @override_settings(SITE_URL='https://eos.example.test')
@@ -90,14 +90,14 @@ class DigestPerOrganisationCommandTest(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username='busy', email='busy@example.com', password='pw')
-        self.mercury = Organization.objects.create(name='Mercury Org')
-        OrganizationDomain.objects.create(organization=self.mercury, hostname='mercury.example.test')
-        self.silavapi = Organization.objects.create(name='Silavapi Org')
-        OrganizationDomain.objects.create(organization=self.silavapi, hostname='silavapi.example.test')
+        self.harbour = Organization.objects.create(name='Harbour Lights')
+        OrganizationDomain.objects.create(organization=self.harbour, hostname='harbour.example.test')
+        self.saltmarsh = Organization.objects.create(name='Saltmarsh Sailing')
+        OrganizationDomain.objects.create(organization=self.saltmarsh, hostname='saltmarsh.example.test')
         self.plain = Organization.objects.create(name='Plain Org')
         self.teams = {
             org: Team.objects.create(organization=org, name=f'{org.name} Team')
-            for org in (self.mercury, self.silavapi, self.plain)
+            for org in (self.harbour, self.saltmarsh, self.plain)
         }
         for org, team in self.teams.items():
             Membership.objects.create(user=self.user, organization=org)
@@ -112,22 +112,22 @@ class DigestPerOrganisationCommandTest(TestCase):
         self.assertEqual(len(mail.outbox), 3)
         bodies = {m.body for m in mail.outbox}
         for org, base in [
-            (self.mercury, 'https://mercury.example.test/todos/'),
-            (self.silavapi, 'https://silavapi.example.test/todos/'),
+            (self.harbour, 'https://harbour.example.test/todos/'),
+            (self.saltmarsh, 'https://saltmarsh.example.test/todos/'),
             (self.plain, 'https://eos.example.test/todos/'),
         ]:
             with self.subTest(org=org.name):
                 body = next(b for b in bodies if f'{org.name} late' in b)
                 self.assertIn(base, body)
-                for other in {self.mercury, self.silavapi, self.plain} - {org}:
+                for other in {self.harbour, self.saltmarsh, self.plain} - {org}:
                     self.assertNotIn(f'{other.name} late', body)
 
     def test_two_overdue_todos_in_one_org_share_a_digest(self):
         ToDo.objects.create(
-            title='Mercury also late', owner=self.user, team=self.teams[self.mercury],
+            title='Harbour Lights also late', owner=self.user, team=self.teams[self.harbour],
             due_date=date.today() - timedelta(days=5),
         )
         call_command('send_daily_notifications')
         self.assertEqual(len(mail.outbox), 3)
-        mercury_body = next(m.body for m in mail.outbox if 'Mercury Org late' in m.body)
-        self.assertIn('Mercury also late', mercury_body)
+        harbour_body = next(m.body for m in mail.outbox if 'Harbour Lights late' in m.body)
+        self.assertIn('Harbour Lights also late', harbour_body)
