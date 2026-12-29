@@ -7,3 +7,7 @@
 # Chromium from Python; axe-playwright-python bundles the axe-core rules engine.
 playwright==1.66.1
 axe-playwright-python==0.1.10
+
+# Dependency audit (see "Dependency audit" in CONTRIBUTING.md). Checks every pinned package, and
+# what each one pulls in, against the published security advisories.
+pip-audit==2.10.1
