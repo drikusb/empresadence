@@ -195,4 +195,11 @@ The **CI** workflow, in `.github/workflows/ci.yml`, runs on every pull request t
 
 `coverage report --fail-under=60` fails the job if total coverage is under 60%. The repository has no coverage configuration file, so the total counts every project file the test run imports. Add tests with every new feature.
 
+The **Dependency audit** workflow, in `.github/workflows/dependency-audit.yml`, runs `pip-audit` over `requirements-dev.txt` on every pull request to `main`, on every push to `main` and every Monday. It fails when a pinned package, or a package one of them installs, has a published security advisory. Each advisory the workflow ignores has a comment that says why. To run it yourself:
+
+```bash
+pip install -r requirements-dev.txt
+pip-audit --requirement requirements-dev.txt --vulnerability-service osv
+```
+
 The **Docs** workflow, in `.github/workflows/docs.yml`, builds the docs with warnings as errors, checks the images and runs Vale. See [Add a page](../contributing/add-a-page.md#check-your-work).

@@ -1,0 +1,48 @@
+name: Dependency audit
+
+# Checks the pinned Python packages against the published security advisories.
+# It runs weekly as well as on pull requests, because a new advisory can affect
+# a package that has not changed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pip-audit
+        # The version pinned in requirements-dev.txt, so Dependabot keeps it up to date.
+        run: pip install "$(grep '^pip-audit==' requirements-dev.txt)"
+
+      # Each --ignore-vuln needs a reason here. Delete the line once a fixed
+      # version is out and Dependabot has bumped the package.
+      #
+      # GHSA-rr9w-vmjp-9cg9 (Pillow, no fixed release yet): crashes only code that
+      # runs ImageMath divide or modulo on an uploaded image. Empresadence never
+      # calls ImageMath. It only opens and checks the logo and avatar uploads.
+      - name: Audit the pinned packages
+        run: >-
+          pip-audit
+          --requirement requirements-dev.txt
+          --vulnerability-service osv
+          --desc on
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9

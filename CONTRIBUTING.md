@@ -83,6 +83,17 @@ Problems that are known and not yet fixed are listed in `accessibility/known_vio
 
 CI runs this as the **Accessibility check** job and attaches the full report to the run summary. For now the job reports without blocking a merge.
 
+### Dependency audit
+
+The **Dependency audit** workflow runs [pip-audit](https://github.com/pypa/pip-audit) over `requirements-dev.txt`. That covers every pinned package, the packages each one installs, and the development tools. It runs on every PR, on every push to `main` and once a week, because a new advisory can affect a package nobody has changed. It fails when a package has a published advisory.
+
+```bash
+pip install -r requirements-dev.txt
+pip-audit --requirement requirements-dev.txt --vulnerability-service osv
+```
+
+When an advisory has a fixed version, bump the pin. When it has none, or the affected code is never called, add `--ignore-vuln <ID>` to `.github/workflows/dependency-audit.yml` with a comment that says why, and delete it once a fix is out.
+
 ---
 
 ## Code style
